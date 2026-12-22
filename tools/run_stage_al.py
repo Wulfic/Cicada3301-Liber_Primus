@@ -54,31 +54,52 @@ def taps_name(taps: Sequence[int]) -> str:
     return ",".join(str(a) for a in taps)
 
 
-def matrix_order(taps: Sequence[int]) -> int:
-    """Order of the companion matrix mod 29: the longest period of the recurrence over all start registers."""
-    m = len(taps)
-    comp = np.zeros((m, m), dtype=np.int64)
-    comp[0] = taps
+def matrix_orders(vectors: Sequence[Sequence[int]]) -> list[int]:
+    """Order of each companion matrix mod 29 (the longest period of the recurrence over all start registers).
+
+    All vectors must have one length m. Batched square-and-multiply over the vectors.
+    """
+    if not vectors:
+        return []
+    m = len(vectors[0])
+    if any(len(t) != m for t in vectors) or not 1 <= m <= recurrence.MAX_ORDER:
+        raise ValueError("matrix_orders: vectors must share one length 1..3")
+    b = len(vectors)
+    comp = np.zeros((b, m, m), dtype=np.int64)
+    comp[:, 0, :] = np.asarray(vectors, dtype=np.int64) % N
     for j in range(1, m):
-        comp[j, j - 1] = 1
-
-    def power(e: int) -> np.ndarray:
-        out, base = np.eye(m, dtype=np.int64), comp.copy()
-        while e:
-            if e & 1:
-                out = out @ base % N
-            base = base @ base % N
-            e >>= 1
-        return out
-
+        comp[:, j, j - 1] = 1
     eye = np.eye(m, dtype=np.int64)
+
+    def is_identity(exps: np.ndarray) -> np.ndarray:
+        out = np.broadcast_to(eye, comp.shape).copy()
+        base = comp.copy()
+        e = exps.copy()
+        while (e > 0).any():
+            odd = (e & 1).astype(bool)
+            out[odd] = np.matmul(out[odd], base[odd]) % N
+            base = np.matmul(base, base) % N
+            e >>= 1
+        return (out == eye).all(axis=(1, 2))
+
     exponent = {1: 28, 2: 840 * 29, 3: 24_388 * 840 * 28 * 29}[m]    # a multiple of every element order in GL(m, 29)
-    if not (power(exponent) == eye).all():
-        raise ArithmeticError(f"taps {taps}: exponent {exponent} is not a multiple of the order")
+    exps = np.full(b, exponent, dtype=np.int64)
+    if not is_identity(exps).all():
+        raise ArithmeticError(f"exponent {exponent} is not a multiple of every order")
     for p in (2, 3, 5, 7, 13, 29, 67):
-        while exponent % p == 0 and (power(exponent // p) == eye).all():
-            exponent //= p
-    return exponent
+        while True:
+            can = exps % p == 0
+            trial = np.where(can, exps // p, exps)
+            drop = can & is_identity(trial)
+            if not drop.any():
+                break
+            exps = np.where(drop, trial, exps)
+    return exps.tolist()
+
+
+def matrix_order(taps: Sequence[int]) -> int:
+    """Order of one companion matrix mod 29: the longest period of the recurrence over all start registers."""
+    return matrix_orders([tuple(taps)])[0]
 
 
 def encipher(plain: Sequence[int], taps: Sequence[int], mode: str, variant: str, rng: np.random.Generator) -> list[int]:
