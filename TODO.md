@@ -54,105 +54,11 @@ had checked. Stage AJ (findings §34) has since excluded M3 and confined M4 to s
 
 | Stage | What | New sources? | Cost | Why this rank |
 |---|---|---|---|---|
-| AL | Linear filters: keystreams that obey a recurrence mod 29 | no | 1 session | Key-free and immune to drift. Closes the community's LFSR lead up to order 3 |
 | AO | Scan overlay: red titles, initials, dots, cuneiform | scans on disk | 1–2 sessions | Data the master drops. Feeds AQ; sub-sections would be new unit labels for AK's test |
-| AP | Provenance, missing OutGuess output, signed messages, the ledgers' own lists | network (pre-approved) | 1 session | Stops AQ and AT repeating the ledgers. AI found no depth, so item 2a (reproduce the extraction) comes before item 2 |
+| AP | Provenance, missing OutGuess output, signed messages, the ledgers' own lists | network (pre-approved) | 1 session | Items 1 and 2a done (§40: payloads are artefacts; 8 signed messages recovered). Left: item 3 for messages outside the scans, item 4 the ledgers' lists |
 | AQ | Named streams on the lag-1 difference, then consumed backwards, then φ(n)-type functions | no | 1 hour of compute each | Catalog row 11 at the one lag that is anomalous |
 | AR | The square as a generator: Fibonacci mod M as a prime index | no | 1 hour | The only recipe printed inside LP2. Low prior |
-| AS | Grid as an RC4 key on the payloads' shared head; digest census against the AN END hash | no | half a session | Exact tests, so no false positives. Low prior |
 | AT | Seeded hash chains and PRNGs (catalog row 22) | after AP | — | Cannot say what it adds until the ledgers' seed lists are read |
-
-#### AL: linear filters
-
-If k_i = a_1·k_{i−1} + … + a_m·k_{i−m} (mod 29), then y_i = c_i − Σ a_j·c_{i−j} is the same filter applied to the
-plaintext. It has no key in it, and it is local, so drift does not matter. Scan all 841 filters of order 2 and all
-24,389 of order 3. The statistic is χ² of y against flat. Each filter's expected value comes from the solved plaintext
-before the run, and filters with too little power are declared untestable.
-
-**Design check (2026-11-14, session ended before the declaration; no LP2 statistic computed).** Figures are from
-scratch scripts on Emerson and synthetic streams. The runner's controls must reproduce them before they are cited.
-- **The draft's χ² is too weak at order 3.** Noncentrality of y = A(D)p against flat at LP2's length (4-gram DFT of
-  Emerson): order 1 433–1,510; order 2 68–1,128, median 175; order 3 12.6–816, median 47. About 80 % of order-3
-  filters would be untestable.
-- **Replacement statistic.** An exact forward algorithm over the last m key values (29^m states, uniform prior on the
-  initial state). At each step the key is the recurrence's next value, or with probability ε a free value that the
-  state keeps. That one term absorbs feedback re-keys, glitches and slips. The emission is 29·q(c − k), with q from
-  `detect.unigram` over the solved text. At ε = 0 it equals brute-force enumeration of the initial states (checked to
-  10 decimals, orders 1–3).
-- **ε = 0.03**, the re-key rate C8 implies (0.81 × 3.45 % ≈ 2.8 %). At ε = 0.10 the order-3 null log LR in short
-  sections does not reach −10.
-- **Anytime thresholds (Ville).** Check the running log LR every 8 runes per section. It fires at +30 and is
-  excluded at −10, with the same e^−30 / e^−10 bounds as final-value rules. Design controls, 8 section lengths,
-  10 random taps per order:
-  - positives fire 240 / 240 per order (feedback re-key; glitch + 1 % slips; feedback + 1 % slips);
-  - nulls (Emerson, flat key, anti-doublet) are excluded 160 / 160;
-  - the lowest positive dip is −7.7 (order 3, feedback + slips), and the highest null peak is +5.2.
-  - Under the null a pass uses 5 / 10 / 16 % of the runes (orders 1 / 2 / 3).
-- **Cost.** A full order-3 pass is 1.04 s in numpy (`alpha[src]` gather, row-sum trick, renormalise every 8).
-  Throughput tops out at about 5 passes/s on 8 workers because of cache pressure. With sequential exits, the
-  47,096 order-3 filter-mode runs take about 30 min. Beaufort is the subtract mode on −c, and add ≡ subtract.
-- **Family.** 24,388 tap vectors (28 / 812 / 23,548) × 2 modes × 8 sections (segment 10 untestable). Of the order-3
-  vectors, 4,752 have period 12,194 (1,584) or 24,388 (3,168), beyond C23; the next largest period is 6,097. A
-  feedback re-key or a slip makes every order aperiodic, so C9 and C23 do not cover those cases.
-- **Archived claim.** The 2026-03 "LFSR(2)/(3), 0 candidates" runs used misaligned pages, an exact I/A singleton
-  constraint and fixed sync. They are not evidence.
-- **Next.** Write the declaration from these figures, then add a new lpcore recurrence module, runner and tests.
-  Commit those before LP2 is scored.
-
-**Declaration (2026-12-22, before the runner exists and before any LP2 statistic).** The detector is
-`tools/lpcore/recurrence.py`, committed with this text. `tests/test_recurrence.py` checks it against brute-force
-enumeration (10 decimals), checks the exact martingale identity, and checks planted keys. The design check's scratch scripts
-are lost, so its figures are not cited. The controls below replace them.
-- **Model.** k_i = a_1·k_{i−1} + … + a_m·k_{i−m} (mod 29), a_m ≠ 0, m ≤ 3. c_i = p_i + k_i ("add"; subtraction is add
-  with key −k, which obeys the same recurrence) or c_i = k_i − p_i ("beaufort", add on −c). At each rune the key is the
-  recurrence's value with probability 1 − ε, else a uniform free value that enters the register. ε = 0.03. Uniform prior
-  on the register at each section start, so a key running on across sections and one restarting per section are both
-  covered. Emission 29·q(c − k), q = `detect.unigram` over all solved plaintext.
-- **Covers** LFSRs mod 29 to order 3, Fibonacci/Lucas (1, 1) and tribonacci (1, 1, 1) with any start, progressive keys
-  (2, 28), polynomial keys of degree ≤ 2, and affine recurrences k_i = a·k_{i−1} + b or of order 2 (an affine order-m
-  recurrence is linear of order m + 1 with characteristic root 1).
-- **Not already excluded because:** C9 and C23 cover in-step periods 11–11,781 only. Every order-1 and order-2 vector
-  has period ≤ 840, so AL adds drift tolerance there. 4,752 order-3 vectors have period 12,194 or 24,388, which no
-  constraint covers even in step. C10–C13 constrain the key's values, not their recurrence. A recurrence key is near-flat,
-  so C13 and C16 allow it.
-- **Family.** 24,388 tap vectors (28 / 812 / 23,548) × 2 modes × 8 sections (7, 8, 9, 11, 12, 13, 14, 15) = 390,208
-  section runs. Section 10 (9 runes) is not run.
-- **Statistic and stopping.** `recurrence.run(...)` with check = 8. The running log LR is checked every 8 runes and at
-  the section's end. It **fires** at ≥ +30 and is **excluded** at ≤ −10, whichever comes first, and is **open** if neither
-  happens. Under uniform noise LR is a mean-1 martingale (Ville), so P(fire) ≤ e^−30 per run, and the family bound is
-  390,208 · e^−30 ≈ 3.7 × 10⁻⁸.
-- **Controls** (plaintext: Emerson in runes, `run_stage_z.emerson_words`, held out from q; contiguous stretches of
-  LP2's 8 section lengths; seed 3301). Per order, 10 tap vectors drawn without replacement:
-  - positives, 3 variants × 8 lengths × 10 taps = 240 per order, with the mode alternating add / beaufort. Each would-be
-    doublet (c_i = c_{i−1}) is re-keyed once with a uniform value with probability 0.81. **feedback**: the replacement
-    enters the register. **glitch+slip**: the register keeps the recurrence value, and slips occur at 1 % (0.5 % the
-    register steps twice, 0.5 % the previous key value repeats and the register does not step). **feedback+slip**: both.
-  - negatives, 8 lengths × 10 taps × 2 modes = 160 per order. Emerson + an iid uniform key + stage Z's `anti_doublet`
-    (keep 0.19), scored with the same taps.
-- **Validity.** The run is **void** if any of the 480 negatives fires. An (order, section) cell is **testable** iff at least
-  29 of its 30 positives fire and none is excluded. LP2 runs in an untestable cell are reported as untestable, never
-  as excluded.
-- **Pass:** any LP2 run fires. It is then audited (lp-claim-audit: decode it, read it, score the rest of the section)
-  before anything is claimed. **Exclude:** a run ends excluded in a testable cell, so that (taps, mode) is not the
-  section's key under the model. A (taps, mode) is excluded for LP2 when all 8 sections exclude it.
-  **Inconclusive:** open, or untestable.
-- **Expected if false:** every run excluded, as for the negatives (flat noise: excluded after ~56 / 136 / 272 runes at
-  orders 1 / 2 / 3). **Expected if true:** a fire within a few hundred runes, as for the positives.
-- **Limits, stated now.** The exclusion assumes that free values (re-keys, glitches, slips) make up about 4 % of the
-  runes at most, the positives' rate. A key with far more disruption is not covered. Also not covered: order ≥ 4
-  (707,281 states × 682,892 vectors), recurrences mod M ≠ 29 reduced mod 29 (AR's family), binary LFSRs mapped to
-  runes, nonlinear recurrences, and a key that is a recurrence plus a second independent stream (C4's sum caveat).
-- **Outputs.** reference/findings/stage_al_results.tsv (one row per order × taps × mode: the 8 section verdicts, the
-  highest checkpoint value and its section, the runes used) and reference/findings/stage_al_controls.tsv (one row per
-  control run). Runner tools/run_stage_al.py, test tests/test_stage_al.py.
-- **Not doing:** order 4, any change of ε, thresholds or check after a result is seen, any search over models.
-  **Blast radius:** additive (new module, runner, two TSVs, tests, docs). **Rollback:** `git revert` the stage's commits.
-
-Covers: LFSRs mod 29 up to order 3 (the lead in `reference/community/community_research.md` §7a; an order-3 register
-can have period 24,388, beyond C23's 11,781), tribonacci-type streams, and polynomial keys of degree below m under a
-drifting rule. Not covered: binary LFSRs mapped to runes, which are not linear mod 29. **Overlap:** an order-2
-register has period ≤ 840, so C23 already excludes it in step. What this stage adds there is immunity to drift. For
-order 3 it adds the periods above 11,781 as well.
 
 #### AO: scan overlay
 
@@ -173,11 +79,11 @@ dot and cuneiform numbers as named values for AQ; a check on M5 (do the marks li
 
 #### AP: primary sources
 
-1. `data/outguess/` has no README. Record which image, tool and key produced each file.
+1. ~~`data/outguess/` has no README.~~ **Done 2026-12-22** (`data/outguess/README.md`, findings §40).
 2. ~~Fetch the OutGuess output of the other scans~~ **Demoted by stage AI (findings §33).** The payloads are not a
    byte-oriented depth, and look like default-key extraction artefacts. More of them would add extraction runs, not
    messages. Fetch them only if item 2a fails.
-2a. **Reproduce the extraction.** Run `outguess -r` with no key on scans 17, 21 and 43 (and check whether those are
+2a. **Done 2026-12-22: H-raw confirmed, payloads reproduced byte for byte (findings §40).** **Reproduce the extraction.** Run `outguess -r` with no key on scans 17, 21 and 43 (and check whether those are
    the right images, see item 1). Byte-identical output proves H-raw and closes the payloads as key material. Any
    difference is the first real evidence of an embedded message. Needs an OutGuess build, or a JPEG coefficient reader
    plus OutGuess's iterator in Python, checked against a known stego file.
@@ -191,7 +97,7 @@ dot and cuneiform numbers as named values for AQ; a check on M5 (do the marks li
    image, tool, key or version. A declared follow-up then compares image hashes with the community archive. As a
    measurement only, the same command runs on all 75 scans (output length and SHA-256 per scan). Outputs:
    reference/findings/stage_ap_outguess.tsv and data/outguess/README.md (provenance, item 1). Rollback: `git revert`.
-3. Put Cicada's signed messages in `reference/sources/` with their `gpg --verify` results, so that hints such as "its
+3. (Partly done 2026-12-22: the 8 messages hidden in the scans are in `data/outguess/`, verified, §40.) Put Cicada's other signed messages in `reference/sources/` with their `gpg --verify` results, so that hints such as "its
    words are the map, their meaning is the road, and their numbers are the direction" stop being memory-tier.
 4. Read both ledgers' own lists: the 46 sequences and what "chain form" means, and Dukotah's generators and seeds.
 
@@ -250,43 +156,6 @@ Pisano period π(M). C23 excludes every in-step period from 11 to 11,781, so onl
 step (π(M) ≤ 6M, so M > 1,963). A key that restarts per section is C22. Smaller moduli and per-section restarts
 add only drift tolerance, so declare them as such or drop them.
 
-#### AS: the grid, the payloads' head and the hash
-
-1. The grid is 256 bytes, which is the longest key RC4 accepts. XOR RC4's output (grid in 4 readings, declared drop
-   counts) onto the 1,417-byte shared head. Pass if the result has few distinct bytes, by stage Y's statistic.
-2. Digest census. SHA-512, Whirlpool, SHA3-512, Keccak-512 and BLAKE2b of every object on disk (75 scans, the
-   payloads and their shared parts, the hint files, the grid in 4 readings, the solved text in declared
-   serialisations) against the AN END hash. SHA-256, SHA-1 and MD5 against windows of the grid. A pass is an exact
-   match, so the family's size costs nothing.
-
-**Declaration (2026-12-22, before the runner exists; no RC4 output or digest of any object compared yet).** The digests
-are in `tools/lpcore/digests.py`, committed with this text. Keccak-512's sponge with SHA-3 padding equals hashlib's
-sha3_512, and Whirlpool matches the ISO vectors for "" and "abc" (`tests/test_digests.py`).
-- **AS-1, RC4.** Key: the grid's 256 bytes (`keys.grid_bytes`) in stage Y's 4 readings (R, R-rev, C, C-rev). Drop
-  n ∈ {0, 256, 512, 768, 1024, 1536, 3072, 4096} bytes of keystream. XOR onto the payloads' two shared parts: the head
-  [0, 1,417) and the tail [56,199, 58,152) of page_17.bin. The runner asserts that all three payloads agree there.
-  That is 4 × 8 × 2 = 64 trials. Statistic: D = distinct byte values in the output. **Pass** iff D ≤ 120. Uniform
-  output gives D ≈ 255, and P(D ≤ 120) < 10⁻¹⁰⁰ for 1,417 bytes. English ASCII, hex or base64 gives D ≤ 100.
-  **Controls:** RC4 equals the three published test vectors (Key/Plaintext, Wiki/pedia, Secret/Attack at dawn). One
-  planted positive per reading: 1,417 bytes of Emerson ASCII under RC4(reading, drop 768), recovered with D ≤ 120.
-- **AS-2, digest census.** Objects: (a) every tracked file under data/ and pages/ (git ls-files, 410 files, raw bytes);
-  (b) the grid in the 4 readings as raw bytes and as lower- and upper-case hex text; (c) the payloads' shared head,
-  shared tail and each payload's differing middle; (d) the solved English per section and whole, as words joined by
-  single spaces (as given, and lower-case) and with no spaces; (e) each LP2 segment's runes as UTF-8, and its Latin
-  transliteration with words joined by hyphens, plus the whole of LP2 both ways. Functions: SHA-512, SHA3-512,
-  BLAKE2b-512, SHAKE256-512, SHA-512∘SHA-512, Keccak-512, Whirlpool. **Pass** iff a digest equals the AN END hash
-  (`keys.an_end_hash`) or its byte reversal.
-- **AS-3, grid windows.** SHA-256, SHA-1, MD5 and the seven 512-bit digests of every AS-2 object against every
-  same-length window of the grid in the 4 readings. **Pass** iff any digest equals a window.
-- **Controls for AS-2/3:** a planted object (its SHA-512 written as the target, and its MD5 written into a copy of the
-  grid at offset 100) must be found. The run is void if a plant is missed.
-- **Expected if false:** no match anywhere (chance per comparison ≤ 2^−128). **Expected if true:** an exact match.
-- **Not covered:** objects not on disk (the deep-web page itself, other scans, signed messages, which is AP's job),
-  other serialisations, salted or keyed hashes, and RC4 keyed by part of the grid.
-- **Outputs.** reference/findings/stage_as_rc4.tsv (64 rows) and reference/findings/stage_as_census.tsv (one row per
-  object: name, size and its SHA-512 prefix, so the census can be audited). Runner tools/run_stage_as.py, test
-  tests/test_stage_as.py. **Blast radius:** additive. **Rollback:** `git revert`.
-
 #### AT: seeded generators (catalog row 22)
 
 Hash chains and counters (SHA-512, Whirlpool, SHA-256, MD5), RC4, and Python 2's Mersenne Twister, seeded with the
@@ -322,6 +191,9 @@ the power of `detect.log_lr` per rune. Worth doing before AQ and AR.
 
 | Date | Stage | Result | Commits |
 |---|---|---|---|
+| 2026-12-22 | **AP 2a** reproduce OutGuess | Declared first (`5fb92ed`). Debian outguess 1:0.4-2 in Docker, default key, the repo's 75 scans. Scans 17/21/43 reproduce the payloads **byte for byte** → H-raw confirmed, payloads closed. 65 scans read the artefact header (seed 41408, len 58,152). Recovered 8 signed messages (00–03, 10–13), all verified against Cicada's key; scan 03 hides a rune-line JPEG (by-eye reading unchecked). Item 1 README written → findings §40 | `5fb92ed` + this |
+| 2026-12-22 | **AS** RC4 grid key, digest census | Declared first with `digests.py` (`4b2d01f`); runner before the run (`c7c1d0b`). 64 RC4 trials D 253–256; 471 objects, 3,297 digests vs the AN END hash and 4,710 vs grid windows: **no match** → findings §39 | `4b2d01f` `c7c1d0b` + this |
+| 2026-12-22 | **AL** linear recurrences mod 29 | Declared with `recurrence.py` (`d10ee78`); runner before LP2 (`3ec19bc`). 24,388 tap vectors × 2 modes × 8 sections, exact forward algorithm, ε = 0.03, Ville checks every 8 runes. Controls 719 / 720, negatives 480 / 480 excluded. **Nothing fires** (highest +11.6); 48,775 / 48,776 excluded in all sections → **C31**, findings §38 | `d10ee78` `3ec19bc` + this |
 | 2026-12-22 | **AN** word shapes | Declared first (`beb7c17`) with the reference spread (Emerson blocks 3.996–4.664 runes per word). S1–S4 on 31 Emerson blocks, plain and with 9.6 % nulls: **no statistic separates**, so M4-with-nulls is open. LP2 is ordinary on S1, S2 and S4; S3 (−0.015) is just outside the plain range, recorded only → findings §37 | `beb7c17` + this |
 | 2026-12-22 | **AM** fixed-letter multiplier streams | Declared first (`beb7c17`); runner committed before LP2 was scored (`88c7d35`). Exact indicator log LR over 19 word-position classes (Emerson model, held-out positives), 841 (x, y) × 9 scopes. Controls valid (negatives ≤ +3.61; 11 / 261 cells untestable, x = ᛗ throughout). **No pass** (best +3.66). 7,093 excluded, 157 inconclusive; AM-2 untestable, LP2 at its null (z 0.30) → **C30**, findings §36 | `beb7c17` `88c7d35` + this |
 | 2026-11-14 | **AK** label coincidences | Declared first (`59c5b56`), replacing the draft's flat null (biased +3.5 % by a shared c_{i−1}) with a simulated one; runner committed before LP2 was scored (`729d34f`). 307 labels: 66 two-rune contexts (lags ≤ 12), the three-rune context, 6 units × own period-L key (L = 1–40). Controls valid (negative max z 3.60; positive z 9.2–471). **Nothing fires** (max z 3.29). 285 excluded, line × 18 not excluded, 21 untestable or empty → **C29**, findings §35 | `59c5b56` `729d34f` + this |

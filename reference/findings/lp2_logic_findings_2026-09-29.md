@@ -42,6 +42,7 @@ One row per constraint, with the test that pins it. **This is the index. The sec
 | C28 | The key is not φ(n), σ(n), Σφ(k), the prime gaps, φ(φ(n)) or n·φ(n) mod 29, raw or chained, from any start < 1000, any mode and shift, per section or continuous, drift-tolerant | best real decode −47.9 vs pass +30; all 324 testable cells ≤ −10; controls ≥ +189.7 | `test_recorded_headline`, `test_best_real_decode_recomputes` | 32 |
 | C29 | No alphabet chosen by two earlier cipher runes (c_{i−a}, c_{i−b}), 1 ≤ a < b ≤ 12, or by the three runes (c_{i−1}, c_{i−2}, c_{i−3}), under any alphabets (so no c = p + f(c_{i−a}, c_{i−b}) for any table f); no key of each unit's own with period L = 1–40 (any alphabets) for sections, paragraphs, clauses, pages and the stretches between survivors, nor for lines with L = 1–17 or 19 | 0 of 307 labels fire (max z 3.29 vs 5); 285 excluded at K ≤ positive mean − 5 sd; positive controls z ≥ 9.2 | `test_recorded_verdicts`, `test_headline_k_recomputes_from_the_corpus` | 35 |
 | C30 | No plaintext letter passes through to one cipher rune: c = a_i·(p − x) + y with any multiplier stream a_i ∈ 1–28 and fixed (x, y), for 28 of 29 letters x (not ᛗ) and every y, in the continuous stream; per section 99 % of testable pairs (multiplicative and affine Vigenère with a fixed part) | best Λ +3.66 vs +30; 7,093 of 7,569 excluded at ≤ −10, continuous best −110.5; negatives ≤ +3.61 | `test_recorded_verdicts`, `test_continuous_lambdas_recompute_from_the_corpus` | 36 |
+| C31 | The key of no section is a linear recurrence mod 29 of order ≤ 3 (k_i = Σ a_j·k_{i−j}, a_m ≠ 0: LFSRs, Fibonacci/Lucas, tribonacci, progressive, affine generators), additive or Beaufort, from any register, with ≤ ~4 % free values (re-keys, glitches, slips) | 0 of 390,208 runs fire (highest +11.6 vs +30); 48,775 of 48,776 (taps, mode) excluded in all 8 sections; controls 719 / 720 fire, 480 / 480 negatives excluded | `test_recorded_verdicts`, `test_rows_recompute_from_the_corpus` | 38 |
 
 **The leak** (how the 86 survivors are spread, §7):
 
@@ -1721,3 +1722,105 @@ separates only if the two ranges are disjoint.
   less. The margin is 0.018, about one standard error (1/√2,896 = 0.019), and this was not a declared test. Nulls do
   not explain it either, because they leave S3 negative. It is recorded, not interpreted. A declared follow-up would need
   a model that predicts it.
+
+## 38. The key is not a linear recurrence mod 29 of order ≤ 3, even with re-keys and slips (2026-12-22, TODO stage AL)
+
+Declared in `TODO.md` (`d10ee78`, with the detector `tools/lpcore/recurrence.py`) before any LP2 statistic. The runner
+was committed before LP2 was scored (`3ec19bc`; its `--quick` runs the controls only). Run: `python -m tools.run_stage_al`
+(about 75 minutes on 8 workers). Rows are in [`stage_al_results.tsv`](stage_al_results.tsv), one per tap vector and mode,
+and the controls in [`stage_al_controls.tsv`](stage_al_controls.tsv). Tests: `tests/test_recurrence.py`,
+`tests/test_stage_al.py`.
+
+**The question.** Does LP2's key obey k_i = a_1·k_{i−1} + a_2·k_{i−2} + a_3·k_{i−3} (mod 29) for some taps? That covers
+LFSRs mod 29, Fibonacci and Lucas keys (1, 1), tribonacci (1, 1, 1), progressive keys, polynomial keys of degree ≤ 2,
+and affine generators k_i = a·k_{i−1} + b, from any start. C9 and C23 exclude periods up to 11,781 in step only. Order-3
+registers reach 12,194 and 24,388 (4,752 tap vectors), and any re-key or slip makes every order aperiodic.
+
+**Detector.** An exact forward algorithm over the last m key values (29^m states, uniform prior at each section start).
+At each rune the key is the recurrence's next value with probability 0.97. With probability ε = 0.03 it is a free value,
+which enters the register and so absorbs feedback re-keys, glitches and slips. Emissions are 29·q(c − k). Under uniform
+noise the LR is a mean-1 martingale, which `test_mean_increment_is_one` checks exactly. So checking it every 8 runes
+keeps the e^−30 bound (Ville). The detector matches brute-force enumeration to 10 decimals. Each run fires at +30, is
+excluded at −10, and is otherwise open. Family: 24,388 tap vectors × 2 modes (add, and Beaufort as add on −c;
+subtraction is add with key −k) × 8 sections = 390,208 runs, bound 3.7 × 10⁻⁸.
+
+**Controls** (Emerson plaintext, LP2's section lengths, 10 taps per order):
+- Positives cover a feedback re-key, a glitch with 1 % slips, and feedback with slips. 719 of 720 fire, and none is
+  excluded. The lowest dip before firing is −7.6, and positives fire within 888 runes.
+- Negatives use a flat key with the anti-doublet rule. All 480 are excluded, none fires, and the highest is +5.6.
+- Every (order, section) cell is testable.
+
+**Result: nothing fires.** The highest checkpoint value of any run is +11.6, at order 3.
+
+| Order | Tap vectors | (taps, mode) excluded in all 8 sections | Highest checkpoint |
+|---|---|---|---|
+| 1 | 28 | 56 of 56 | +4.8 |
+| 2 | 812 | 1,624 of 1,624 | +8.0 |
+| 3 | 23,548 | 47,095 of 47,096 | +11.6 |
+
+The one exception is (15, 22, 23) in add mode. It is excluded in 7 sections and open in section 7: it reached the end of
+section 7's 729 runes without crossing −10.
+
+**Reading.**
+- **No section's key is a linear recurrence mod 29 of order ≤ 3,** in either sign convention, from any register, with
+  up to about 4 % free values. This closes the community's LFSR lead (`community_research.md` §7a) up to order 3, along
+  with Fibonacci-, Lucas- and tribonacci-type keys and affine generators. It also closes the order-3 periods 12,194 and
+  24,388, which lie beyond C23.
+- The archived 2026-03 "LFSR(2)/(3), 0 candidates" runs used misaligned pages and fixed sync. This replaces them.
+
+**What this does not cover.** Order 4 or more. Recurrences mod M ≠ 29 reduced mod 29 (stage AR's family). Binary LFSRs
+mapped to runes. Nonlinear recurrences. A recurrence plus a second independent stream. Disruption well above 4 % of
+runes.
+
+## 39. The grid is not an RC4 key for the payloads' shared parts, and nothing on disk hashes to the AN END hash (2026-12-22, TODO stage AS)
+
+Declared in `TODO.md` (`4b2d01f`, with `tools/lpcore/digests.py`) before any RC4 output or digest was compared. The
+runner was committed before the run (`c7c1d0b`). Run: `python -m tools.run_stage_as` (about 20 minutes on 6 workers).
+Rows are in [`stage_as_rc4.tsv`](stage_as_rc4.tsv) and [`stage_as_census.tsv`](stage_as_census.tsv). Tests:
+`tests/test_digests.py`, `tests/test_stage_as.py`.
+
+**Implementations.** Keccak-512 and Whirlpool are written in pure Python, because hashlib lacks them. The Keccak sponge
+with SHA-3 padding equals hashlib's sha3_512 on six inputs. Whirlpool matches the ISO vectors for "" and "abc", and its
+table form equals a byte-level reference. RC4 matches the three published vectors. All plants were found.
+
+**Results.**
+- **AS-1, RC4.** The grid's 256 bytes in 4 readings, with 8 drop counts, XORed onto the payloads' shared head
+  (1,417 bytes) and tail (1,953 bytes). All 64 trials give 253–256 distinct bytes, which is uniform. Nothing passes
+  (D ≤ 120).
+- **AS-2, digests.** 471 objects (every tracked file under data/ and pages/, the grid in 12 forms, the payloads' parts,
+  the solved English in 3 serialisations per section, LP2 as runes and as Latin), under 7 512-bit functions. That is
+  3,297 digests, and none equals the AN END hash or its reversal.
+- **AS-3, grid windows.** The same objects under 10 functions give 4,710 digests. None appears in any window of the
+  grid in any reading.
+
+**Reading.** Exact tests, so no false positives. The grid does not key RC4 over the payloads' shared parts. Stage AP
+(§40) shows those parts are an extraction artefact anyway. The AN END hash is not the digest of anything on disk under
+the common 512-bit functions. Its page is still unknown.
+
+## 40. The OutGuess payloads are default-key artefacts; eight signed messages recovered (2026-12-22, TODO stage AP item 2a)
+
+Declared in `TODO.md` (`5fb92ed`) before any extraction. Tool, version, image digest and per-file provenance are in
+[`data/outguess/README.md`](../../data/outguess/README.md). Per-scan rows are in
+[`stage_ap_outguess.tsv`](stage_ap_outguess.tsv). Runner: `tools/run_stage_ap.py` (extraction in Docker, outside the
+repo). Tests: `tests/test_stage_ap.py`.
+
+**Result: H-raw confirmed.** `outguess -r` with OutGuess's default key, on the repo's own scans 17, 21 and 43, gives
+`page_17.bin`, `page_21.bin` and `page_43.bin` byte for byte. All three decode the header seed 41408, length 58,152.
+65 of the 75 scans decode that same header from their leading coefficients. 19 complete the extraction, 41 crash and
+5 run out of bits. The three payloads are therefore a function of the JPEGs and OutGuess's default ARC4 stream. They
+are closed as key material. That covers stage R's three payload sources, stage W's tabulae, stage Y's running keys and
+§33's depth question.
+
+**Measurement: what OutGuess does find.** Eight PGP-signed messages, each verified against Cicada's 2012 key
+(fingerprint `6D85 4CD7 9333 22A6 01C3 286D 181F 01E5 7A35 090F`):
+- scans 00–02, three signed hex blocks dated 2014-01-06;
+- scan 03, "Let the text guide you." with a hex-encoded JPEG of one rune line containing the digits 5 and 3, dated
+  2014-01-10;
+- scans 10–13, the Tor hidden-service instruction, each with its own magic square, dated 2014-01-19.
+
+Scan 08 holds the unsigned "For those who have fallen behind" note. Scan 04 gives 7,524 non-text bytes under its own
+header (seed 38370) and is unclassified. The repo had only scans 00 and 08 before. The hex blocks of scans 01 and 02,
+the rune image of scan 03 and the four squares are new on disk.
+
+**Reading.** Stage AI's H-raw is now a fact. The rune image from scan 03 is a short new rune text. Its by-eye
+transcription in the README is unchecked and is not used as data until the owner confirms it.

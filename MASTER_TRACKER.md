@@ -4,7 +4,7 @@
 and what to do next. Every claim on it is backed by a test or a linked document. If something here
 disagrees with the tests, the tests win, and this page needs fixing.
 
-**Last updated:** 2026-12-22 · **Tests:** 336, all green · **Check it yourself:** `python -m unittest discover -s tests -t . -v`
+**Last updated:** 2026-12-22 · **Tests:** 360, all green · **Check it yourself:** `python -m unittest discover -s tests -t . -v`
 
 ---
 
@@ -14,7 +14,7 @@ disagrees with the tests, the tests win, and this page needs fixing.
 match their scans, so most older "discoveries" were artifacts (see §4.3). Now one canonical transcription
 (`data/canonical/`) is read by one tested loader (`tools/lpcore`), and every solved section decrypts from it exactly.
 
-The unsolved LP2 cipher is pinned down by thirty constraints (§3.2, C1–C30; each with its test in the
+The unsolved LP2 cipher is pinned down by thirty-one constraints (§3.2, C1–C31; each with its test in the
 [findings §0 register](reference/findings/lp2_logic_findings_2026-09-29.md#0-constraint-register)). In short: an additive
 stream over mod 29, plus an anti-doublet re-keying rule that leaks about 19 % of the time.
 - **The key stream** is near-flat mod 29 and aperiodic. Its values come from an alphabet of at least ~30 symbols,
@@ -109,6 +109,15 @@ runes do not depend on word position (G at the null, z = 0.30).
 Stage AN (findings §37) finds that word shapes cannot see M4's nulls: style varies more between Emerson blocks than
 9.6 % nulls shift any of four statistics. LP2's word lengths are ordinary English. Its word-length autocorrelation
 (−0.015) sits just outside Emerson's range, by about one standard error, and is recorded only.
+Stage AL (findings §38) asks whether the key is a linear recurrence mod 29 of order ≤ 3 (LFSRs, Fibonacci and
+tribonacci keys, affine generators), with re-keys and slips absorbed by an exact forward algorithm. None of 390,208
+section runs fires (highest +11.6), and 48,775 of 48,776 tap-mode pairs are excluded in every section (C31).
+Stage AS (findings §39) finds that nothing on disk hashes to the AN END hash under seven 512-bit functions, that no
+digest sits in the grid, and that the grid is not an RC4 key for the payloads' shared parts.
+Stage AP (findings §40) reproduces the OutGuess payloads byte for byte with OutGuess's default key on the repo's own
+scans. They are extraction artefacts and are closed as key material. The same run recovers eight PGP-signed messages
+(scans 00–03, 10–13), each verified against Cicada's key, and a rune image hidden in scan 03's message. They are now
+in `data/outguess/`.
 
 **Next actions, in order** (all low prior; detail in [findings §6–§32](reference/findings/lp2_logic_findings_2026-09-29.md)):
 
@@ -116,9 +125,9 @@ Stage AN (findings §37) finds that word shapes cannot see M4's nulls: style var
    running keys from the byte material on disk (§23). What is left needs a key for a modern cipher, an RSA modulus, a
    new 2-D reading, or a new byte source, each declared as its own hypothesis.
 2. **More named sources** only with a new primary source or an exact generator definition. On disk, every Cicada
-   number, payload and byte source is exhausted (§16, §21, §23), and so are base-29 constants (§31, C27). New candidates
-   are OutGuess output from scans the repo does not hold (community `lp_outguessed/`) or a named generator (catalog row
-   22). Stage AI (§33) makes the OutGuess files look like extraction artefacts, so check that first (TODO stage AP).
+   number and byte source is exhausted (§16, §21, §23), and so are base-29 constants (§31, C27) and recurrences mod 29
+   (§38, C31). The OutGuess payloads are artefacts (§40). The new primary sources from §40 are scan 01's and 02's
+   signed hex blocks and scan 03's rune line (once its transcription is confirmed). Each would be a declared family.
    `tools/run_stage_ag.py` takes any key-value list unchanged (starts < 1000, drift-tolerant, 870 decodes per
    source).
 3. **Reused key stretches shorter than ~3,000 runes** (straight alphabets, C23) and **under mixed alphabets** (any length).
@@ -132,9 +141,8 @@ Stage AN (findings §37) finds that word shapes cannot see M4's nulls: style var
 6. **C22's line deviation** (z = 2.98, below the null maximum, about 1 % of a restart's effect). Leave it unless a
    declared localisation test (by page or by line gap) is cheap. As it stands it is noise.
 
-**Backlog (2026-11-13).** Twelve untried attacks, stages AI–AT in running order, are in [`TODO.md`](TODO.md) under
-"Active". They are ideas only: nothing there is declared or run, and no result on this page has changed. Where
-C21–C28 already cover part of a stage, the stage says so.
+**Backlog (2026-11-13, updated 2026-12-22).** Stages AI–AN, AS and AP item 2a are done. AQ family 1 is running, and
+AO, AP items 3–4, AR and AT remain, in [`TODO.md`](TODO.md) under "Active".
 
 **Before you start anything:** read §4 (ruled out) and §6 (rules of evidence). Plans go in [`TODO.md`](TODO.md).
 
@@ -254,6 +262,8 @@ The evidence is in findings §2 (C1–C7), §7 (C8), §8 (C9), §9 (C10–C11), 
 - **No context or per-unit alphabet (C29):** no alphabet chosen by (c_{i−a}, c_{i−b}), a < b ≤ 12, or by the last three
   cipher runes; no key of each unit's own with period ≤ 40 for sections, paragraphs, clauses, pages and survivor
   stretches, ≤ 17 or 19 for lines (findings §35).
+- **Not a linear recurrence (C31):** no section's key obeys k_i = Σ a_j·k_{i−j} (mod 29) of order ≤ 3, from any
+  register, additive or Beaufort, with up to ~4 % re-keys, glitches or slips (findings §38).
 - **No fixed letter (C30):** no plaintext letter x maps to one cipher rune y under c = a_i·(p − x) + y with any multiplier
   stream, for 28 of 29 letters (not ᛗ) in the continuous stream (findings §36).
 
@@ -338,6 +348,13 @@ RANDOM.ORG and RAND archives (~14.5 billion offsets). Both conclude "OTP-class" 
   the hint, the `page_00` hex and the second-onion hex, from every cyclic phase, in step, under ⊕, g − k, g + k and k − g,
   in row or column order either way. Excluded for any plaintext with at most 120 distinct bytes (text, runes, hex, decimal,
   base64). A slipping key, sources not on disk and high-entropy plaintexts remain **open**.
+- **Linear recurrences mod 29, order ≤ 3** (C31, findings §38): LFSRs, Fibonacci/Lucas, tribonacci, progressive
+  and affine generators, from any register, drift-tolerant. Order ≥ 4, other moduli, binary LFSRs and recurrences
+  with a second stream on top remain **open**.
+- **The OutGuess payloads as key material** (findings §40): default-key extraction artefacts of the repo's own scans,
+  reproduced byte for byte. **Closed.**
+- **The AN END hash as a digest of anything on disk** (findings §39): seven 512-bit functions over 471 objects; and
+  the grid as an RC4 key for the payloads' shared parts. Objects not on disk remain **open**.
 - **Multiplicative and affine Vigenère with a fixed part** (C30, findings §36): c = a_i·(p − x) + y, any multiplier
   stream, every (x, y) with x ≠ ᛗ in the continuous stream; per section 99 % of testable pairs. x = ᛗ, a y that changes
   inside a section, and multipliers that can be 0 remain **open**.
@@ -420,6 +437,9 @@ The ordered list is in §1. These questions are also open and cheap to state:
 
 | Date | What happened | Commits |
 |---|---|---|
+| 2026-12-22 | **OutGuess reproduced** (TODO AP 2a): Debian outguess 0.4 in Docker, default key, all 75 scans. Scans 17/21/43 give the payloads **byte for byte** (H-raw confirmed; payloads closed). 8 signed messages recovered and verified against Cicada's key (scans 00–03, 10–13); scan 03 hides a rune-line JPEG. `data/outguess/README.md` | `5fb92ed` + this commit |
+| 2026-12-22 | **RC4 grid key and digest census** (TODO AS): pure-Python Keccak-512 and Whirlpool (checked against hashlib and the ISO vectors). 64 RC4 trials at the uniform level; 3,297 digests vs the AN END hash and 4,710 vs grid windows: **no match** | `4b2d01f` `c7c1d0b` + this commit |
+| 2026-12-22 | **Linear recurrences mod 29** (TODO AL): exact forward algorithm over 29^m register states with ε = 0.03 free values, Ville-checked every 8 runes. Controls 719 / 720 fire, 480 / 480 negatives excluded. **Nothing fires** in 390,208 runs (highest +11.6); 48,775 / 48,776 tap-mode pairs excluded everywhere. **C31** | `d10ee78` `3ec19bc` + this commit |
 | 2026-12-22 | **Word shapes** (TODO AN): S1–S4 (mean word length, single-rune share, length autocorrelation, lag-2 repeats) on 31 Emerson blocks, plain and with M4's 9.6 % nulls. **No statistic separates**, so M4-with-nulls stays open; LP2 ordinary on S1, S2 and S4, S3 (−0.015) just outside, recorded only | `beb7c17` + this commit |
 | 2026-12-22 | **Fixed-letter multiplier streams** (TODO AM): exact indicator log LR of "c = y" under x's 19-class word-position profile, 841 (x, y) × 9 scopes. Controls valid (negatives ≤ +3.61; 11 of 261 cells untestable). **No pass** (best +3.66). 7,093 excluded; continuous best −110.5. AM-2 omnibus untestable (15 / 20), LP2 at its null (z 0.30). **C30** | `beb7c17` `88c7d35` + this commit |
 | 2026-11-14 | **Label coincidences** (TODO AK): K = same-label same-rune pairs for 307 labels (66 two-rune contexts, the three-rune context, 6 units × L = 1–40). Simulated null (LP2 unigram + anti-doublet rule) replaces the draft's flat one, which a shared c_{i−1} biases by +3.5 %. Controls valid (negative max z 3.60; positive z ≥ 9.2). **Nothing fires** (max z 3.29); 285 excluded, 1 open (line × 18), 21 untestable. **C29** | `59c5b56` `729d34f` + this commit |
