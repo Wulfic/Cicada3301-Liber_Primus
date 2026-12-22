@@ -41,6 +41,7 @@ One row per constraint, with the test that pins it. **This is the index. The sec
 | C27 | The key is not the base-29 expansion of π, e, φ, √2, √3, ln 2 or √3301, nor the base-29 concatenation of the primes, the integers or φ(p), from any start < 1000, any mode and shift, per section or continuous, drift-tolerant | best real decode −56.0 (π) vs pass +30; all 270 testable cells ≤ −10; controls ≥ +194.9 | `test_recorded_headline`, `test_best_real_decode_recomputes` | 31 |
 | C28 | The key is not φ(n), σ(n), Σφ(k), the prime gaps, φ(φ(n)) or n·φ(n) mod 29, raw or chained, from any start < 1000, any mode and shift, per section or continuous, drift-tolerant | best real decode −47.9 vs pass +30; all 324 testable cells ≤ −10; controls ≥ +189.7 | `test_recorded_headline`, `test_best_real_decode_recomputes` | 32 |
 | C29 | No alphabet chosen by two earlier cipher runes (c_{i−a}, c_{i−b}), 1 ≤ a < b ≤ 12, or by the three runes (c_{i−1}, c_{i−2}, c_{i−3}), under any alphabets (so no c = p + f(c_{i−a}, c_{i−b}) for any table f); no key of each unit's own with period L = 1–40 (any alphabets) for sections, paragraphs, clauses, pages and the stretches between survivors, nor for lines with L = 1–17 or 19 | 0 of 307 labels fire (max z 3.29 vs 5); 285 excluded at K ≤ positive mean − 5 sd; positive controls z ≥ 9.2 | `test_recorded_verdicts`, `test_headline_k_recomputes_from_the_corpus` | 35 |
+| C30 | No plaintext letter passes through to one cipher rune: c = a_i·(p − x) + y with any multiplier stream a_i ∈ 1–28 and fixed (x, y), for 28 of 29 letters x (not ᛗ) and every y, in the continuous stream; per section 99 % of testable pairs (multiplicative and affine Vigenère with a fixed part) | best Λ +3.66 vs +30; 7,093 of 7,569 excluded at ≤ −10, continuous best −110.5; negatives ≤ +3.61 | `test_recorded_verdicts`, `test_continuous_lambdas_recompute_from_the_corpus` | 36 |
 
 **The leak** (how the 86 survivors are spread, §7):
 
@@ -1642,3 +1643,81 @@ Line × (i mod 18) is the one testable label left open: its K of 86 sits 0.7 abo
 cannot see them (catalog row 3). Contexts of four or more runes, or lags above 12. Per-unit keys with period above 40
 (above 19 for lines). Offsets counted from the end of a unit. A per-unit key that re-keys by consuming key values: such
 a key slips against i mod L, which smears the classes.
+
+## 36. No cipher rune is tied to one plaintext letter (2026-12-22, TODO stage AM)
+
+Declared in `TODO.md` (`beb7c17`) before any rune-identity statistic of LP2 by word position was computed. The runner
+was committed before LP2 was scored (`88c7d35`; its `--quick` runs the controls only). Run: `python -m tools.run_stage_am`
+(about a minute). Rows are in [`stage_am_results.tsv`](stage_am_results.tsv), and the controls per letter and scope in
+[`stage_am_controls.tsv`](stage_am_controls.tsv). Tests: `tests/test_stage_am.py`.
+
+**The question.** In c_i = a_i·(p_i − x) + y (mod 29), with a_i ∈ 1–28 any stream, rune y appears exactly where
+plaintext x does, whatever the multipliers are. That covers the multiplicative Vigenère (x = y = 0) and the affine
+Vigenère with a fixed additive part. A would-be doublet can be re-keyed by redrawing a_i everywhere except at p = x. C2
+had tested only x = y = ᚠ, and only by count.
+
+**Statistic.** 19 word-position classes: the single-rune word, then the first, interior and last rune of words of length
+2–6 and ≥ 7. Each letter's class profile P_x comes from all of Emerson in runes (smoothed, 20 pseudo-counts). Λ(x, y) is
+the exact log LR of the indicator "c_i = y" under that profile against iid 1/29. It is the only part a multiplier stream
+cannot hide, and it has mean-1 increments under a flat key, so P(Λ ≥ 30) ≤ e^−30. The family is 841 (x, y) × 9 scopes
+(the continuous stream and sections 7, 8, 9, 11–15) = 7,569. AM-2 is the omnibus G-test of the 29 × 19 table against
+independence, scored against 1,000 simulated null streams on LP2's own layout.
+
+**Controls.** Positives use plaintext held out from the model: the LP solved text and Liber AL vel Legis in runes, 20
+draws per (x, scope), each with a random y. Negatives are Emerson under a flat key and the anti-doublet rule, 20 per cell.
+- The negatives never come near the pass line. Their maximum is +3.61 over 5,220 draws.
+- 11 of 261 cells are untestable because a positive fell to −10 or below. ᛗ (M, x = 19) is untestable in every scope:
+  its class profile in Emerson does not carry over to the held-out texts. ᚣ (Y) is untestable in sections 8 and 12.
+- The lowest positive in a testable cell is −8.26.
+- AM-2's positives fire only 15 / 20 against the declared 18, so AM-2 is **untestable**. Its null is G = 479.8 ± 31.8.
+
+**Result: nothing passes.** The best Λ anywhere is +3.66 (x = ᛚ, y = ᛡ, section 7), against a pass line of +30.
+
+| Scope | Excluded | Inconclusive | Untestable |
+|---|---|---|---|
+| Continuous, 12,956 runes | 812 | 0 | 29 (x = ᛗ) |
+| Section 15 | 812 | 0 | 29 |
+| Sections 9, 11, 13, 14 | 806–810 | 2–6 | 29 |
+| Sections 7, 8, 12 | 736–753 | 30–76 | 29–58 |
+| **All** | **7,093** | **157** | **319** |
+
+In the continuous stream the best Λ is −110.5. AM-2 is untestable, but LP2 sits at its null: G = 489.25, z = 0.30.
+
+**Reading.**
+- **No plaintext letter passes through to one cipher rune** in LP2 as a whole, for 28 of 29 letters and every y.
+  The multiplicative and affine Vigenère with any multiplier stream are out, as is any key that leaves one letter
+  fixed. Per section the same holds for 99 % of the testable pairs. The inconclusive ones are in the short sections and
+  are mostly ᛚ and ᚻ, whose class profiles are close to flat.
+- The rune × word-class table is at the null (z = 0.30). That is a measurement, not an exclusion, because AM-2 failed
+  its own power rule. As a description: LP2's cipher runes do not depend on word position.
+
+**What this does not cover.** x = ᛗ in any scope. A fixed letter whose image y changes inside a section. Multiplier
+streams that can be 0. Plaintext word breaks that differ from LP2's (stage AN, §37).
+
+## 37. Word shapes cannot see M4's nulls (2026-12-22, TODO stage AN)
+
+Declared in `TODO.md` (`beb7c17`). LP2's mean word length (4.47) was already pinned there, and no other LP2 word-length
+statistic had been computed. Run: `python -m tools.run_stage_an` (seconds). Rows are in
+[`stage_an_shapes.tsv`](stage_an_shapes.tsv). Tests: `tests/test_stage_an.py`.
+
+**The question.** M4 needs ρ = 9.6 % of LP2's runes to be nulls, which leaves 4.04 real runes per word against LP2's 4.47.
+Can word shapes tell that apart from no nulls?
+
+**Statistics.** S1 mean runes per word, S2 share of single-rune words, S3 lag-1 autocorrelation of word lengths, S4
+lag-2 cipher repeat rate. The reference is the 31 Emerson blocks of 12,956 runes, plain and with nulls. A statistic
+separates only if the two ranges are disjoint.
+
+| | Plain range | With nulls | LP2 | Verdict |
+|---|---|---|---|---|
+| S1 mean word length | 3.996–4.664 | 4.415–5.181 | 4.474 | no power; ordinary |
+| S2 single-rune words | 2.30–4.24 % | 2.04–4.02 % | 2.87 % | no power; ordinary |
+| S3 length autocorrelation | −0.173 to −0.033 | −0.172 to −0.039 | −0.015 | no power; outside |
+| S4 lag-2 repeats | 3.29–3.91 % | 3.14–3.51 % | 3.41 % | no power; ordinary |
+
+**Reading.**
+- **No word-shape statistic can see nulls at 9.6 %.** Style varies between blocks of one author by more than the nulls
+  shift the statistics. M4 with nulls stays open, and LP2's word lengths are ordinary for English in runes.
+- S3 is the one value outside the plain range. English alternates short and long words, and LP2 alternates them
+  less. The margin is 0.018, about one standard error (1/√2,896 = 0.019), and this was not a declared test. Nulls do
+  not explain it either, because they leave S3 negative. It is recorded, not interpreted. A declared follow-up would need
+  a model that predicts it.

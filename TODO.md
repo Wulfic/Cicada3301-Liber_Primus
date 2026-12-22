@@ -47,7 +47,7 @@ had checked. Stage AJ (findings §34) has since excluded M3 and confined M4 to s
 | M1 | A re-key whose replacement equals the original 19 % of the time (C8) | nothing further | — |
 | M2 | A hand check that is 81 % reliable | nothing further | — |
 | M3 | The rule cannot see some runes. 447 / 29 = 15.4 would-be doublets per rune, so 86 survivors is 5.6 runes' worth | The survivors sit on 5 or 6 rune identities, not 29. Named instance: a script that compared Latin spellings would miss the five runes with two spellings (U/V, C/K, S/Z, NG/ING, IA/IO), which gives 77 | **Excluded by AJ** (L6, findings §34): 32 on the top six, 10 on the five |
-| M4 | A perfect rule, then seams. The stream had no doublets at all, and a later step put unrelated runes side by side at 19 % of positions: inserted nulls, a second key layer that changes value there, or a transposition that keeps 81 % of neighbours | The seams are not at word ends (C1), line ends (L2) or a fixed period ≤ 32 (L3). Nulls at the needed rate would also stretch the words (stage AN) | AN. AJ (§34): the survivors ignore word, line, page and clause position |
+| M4 | A perfect rule, then seams. The stream had no doublets at all, and a later step put unrelated runes side by side at 19 % of positions: inserted nulls, a second key layer that changes value there, or a transposition that keeps 81 % of neighbours | The seams are not at word ends (C1), line ends (L2) or a fixed period ≤ 32 (L3). Nulls at the needed rate would also stretch the words (stage AN) | AN (§37): word shapes have no power at ρ = 9.6 %, so open. AJ (§34): the survivors ignore word, line, page and clause position |
 | M5 | The doublets are deliberate marks, such as key changes, and every accidental one was removed | The text between two marks has structure of its own | AK (§35): no stretch between survivors has its own key of period ≤ 40. Longer or slipping keys open |
 
 **The backlog, in the order I would run it.**
@@ -55,8 +55,6 @@ had checked. Stage AJ (findings §34) has since excluded M3 and confined M4 to s
 | Stage | What | New sources? | Cost | Why this rank |
 |---|---|---|---|---|
 | AL | Linear filters: keystreams that obey a recurrence mod 29 | no | 1 session | Key-free and immune to drift. Closes the community's LFSR lead up to order 3 |
-| AM | Is any cipher rune tied to one plaintext letter (multiplicative or affine streams) | no | half a session | Key-free, for every multiplier key at once |
-| AN | Word shapes: is LP2's segmentation that of its plaintext | no | half a session | Every word-based result assumes it. Tests M4 with nulls |
 | AO | Scan overlay: red titles, initials, dots, cuneiform | scans on disk | 1–2 sessions | Data the master drops. Feeds AQ; sub-sections would be new unit labels for AK's test |
 | AP | Provenance, missing OutGuess output, signed messages, the ledgers' own lists | network (pre-approved) | 1 session | Stops AQ and AT repeating the ledgers. AI found no depth, so item 2a (reproduce the extraction) comes before item 2 |
 | AQ | Named streams on the lag-1 difference, then consumed backwards, then φ(n)-type functions | no | 1 hour of compute each | Catalog row 11 at the one lag that is anomalous |
@@ -155,94 +153,6 @@ can have period 24,388, beyond C23's 11,781), tribonacci-type streams, and polyn
 drifting rule. Not covered: binary LFSRs mapped to runes, which are not linear mod 29. **Overlap:** an order-2
 register has period ≤ 840, so C23 already excludes it in step. What this stage adds there is immunity to drift. For
 order 3 it adds the periods above 11,781 as well.
-
-#### AM: is any cipher rune tied to one plaintext letter?
-
-**Model.** c_i = a_i·(p_i − x) + y for any multiplier stream a_i ≠ 0: a multiplicative or affine Vigenère. Rune y then
-appears exactly where plaintext x does, so y's profile over word positions copies x's.
-
-**Test.** A 29 × class contingency table (first, last, interior, single-rune word; word length; first in clause)
-against independence, with each letter's expected profile taken from the solved text. Flat unigrams already limit x to
-letters near 1/29. An additive stream with a flat key predicts exact independence, so this also catches any key that
-follows word structure.
-
-**Declaration (2026-12-22, before the runner exists and before any rune-identity statistic of LP2 by word position).**
-Design figures come from `am_design` in scratch, on Emerson layouts only. For every letter x, a flat key gives an
-expected Λ ≤ −208 nats over 12,956 runes, and an AM cipher on held-out LP solved text gives ≥ +33 nats. The runner's
-controls replace these figures.
-- **Model.** c_i = a_i·(p_i − x) + y (mod 29), a_i ∈ 1–28 any stream (any law, any dependence on i), with x and y fixed.
-  A would-be doublet is re-keyed by redrawing a_i. That cannot change c_i where p_i = x, so a plaintext xx survives as yy.
-  The word breaks are the plaintext's (AN checks that). Covers the multiplicative Vigenère (x = y = 0; C2 covers only F's
-  count), the affine Vigenère with a fixed additive part, and any key that keeps one plaintext letter fixed.
-- **Not already excluded because:** C2 tests x = y = ᚠ by count only, and C3 tests the doublets, not every rune. C10–C13,
-  C16 and C17 assume an additive key, and C20 and C21 assume a keyless cipher. No constraint asks whether a cipher rune
-  follows word position.
-- **Classes.** 19 word-position classes: the single-rune word, and for words of length L = 2, 3, 4, 5, 6 and ≥ 7, the
-  first, interior and last rune (L = 2 has no interior). P_x(class) = (n_{class,x} + 20·f_x) / (n_class + 20) from all of
-  Emerson in runes (`run_stage_z.emerson_words`). LP2 and the controls use their own layouts.
-- **Statistic AM-1 (named).** Λ(x, y) = Σ_i [c_i = y]·log 29·P_x(cl_i) + [c_i ≠ y]·log(29·(1 − P_x(cl_i)) / 28). This is
-  the exact log LR of the indicator "c_i = y" (the only part the multiplier stream cannot hide) against iid 1/29, so
-  P(Λ ≥ T) ≤ e^−T under a flat key. Scopes: the continuous LP2 stream (all 9 sections, 12,956 runes) and each of
-  sections 7, 8, 9, 11–15. Family: 841 (x, y) × 9 scopes = 7,569, bound 7,569·e^−30 ≈ 7 × 10⁻⁹.
-- **Statistic AM-2 (omnibus).** G = 2 Σ O·ln(O / E) for the 29-rune × 19-class table of the continuous stream against
-  independence. It catches any key whose sum is not flat within a word class (several fixed letters, a mixture). Null: 1,000
-  streams on LP2's own layout (Emerson plaintext, an iid flat key, stage Z's `anti_doublet` per section). It fires at
-  z ≥ 5 above every null value.
-- **Controls** (seed 3301). Positives per (x, scope): 20 draws, 10 from the LP solved plaintext and 10 from Liber AL vel
-  Legis in runes, both held out from the Emerson model. Each draw is a cyclic contiguous stretch at the scope's length on
-  its own layout, with a random y, iid uniform a, and the re-key above (keep 0.19). Negatives per (x, scope): 20 draws of
-  Emerson + a flat key + `anti_doublet`, with a random y. AM-2's positives are 20 continuous-length AM draws (random x, y;
-  10 per held-out text). The solved text (2,901 runes) and Liber AL (~8,000) repeat when cycled. That lowers the variance,
-  not the mean.
-- **Validity.** Void if any AM-1 negative reaches +30 (5,220 draws) or AM-2's negative z exceeds 5. An (x, scope) is
-  **testable** iff none of its 20 positives ends ≤ −10. AM-2 is testable iff ≥ 18 / 20 positives fire.
-- **Pass:** any Λ(x, y) ≥ +30 in a testable cell, or AM-2 fires. Either is audited before any claim. **Exclude:** Λ ≤ −10
-  in a testable cell, so (x, y) is not LP2's (or that section's) fixed pair. AM-2 is excluded if testable, not firing,
-  and G ≤ positive mean − 5 sd. **Inconclusive:** otherwise.
-- **Expected if false:** every Λ well below −10, and G at the null. **Expected if true:** one (x, y) above +30, and
-  G far above the null.
-- **Not covered.** A fixed letter whose y changes per section (only per-section scopes are tested), x or y switching
-  with the key, multiplier streams that can be 0, and plaintext word breaks that differ from LP2's.
-- **Outputs.** reference/findings/stage_am_results.tsv (841 × 9 rows: x, y, scope, Λ, testable, verdict),
-  reference/findings/stage_am_controls.tsv (per x and scope: positive min/median, negative max), and the AM-2 line in the
-  runner's log, recorded in the findings. Runner tools/run_stage_am.py, test tests/test_stage_am.py. **Blast radius:**
-  additive. **Rollback:** `git revert` the stage's commits.
-
-#### AN: word shapes
-
-Every word-based result (C1, C7, C20, every crib) assumes one cipher rune per plaintext rune with the word breaks kept.
-Pinned numbers: LP2 has 12,956 runes in 2,896 words (4.47 per word), and the solved text has 2,901 in 726 (4.00).
-
-**Test.** LP2's word-length and clause-length histograms against each solved section and against Emerson spelled in
-runes; the share of single-rune words; repeats of word-length n-grams. A refrain shows up in word lengths without a
-key, and the solved koan is the positive control.
-
-**M4 with nulls.** It needs 2ρ/29 = 86/12,947, so ρ = 9.6 % of runes are nulls, which leaves 4.04 real runes per word.
-That match is a curiosity until this test says whether 4.47 is ordinary for English in runes. Nulls also predict about
-3.1 % repeats at lag 2, against 3.38–3.69 % over lags 2–10 (`test_only_lag_one_is_depleted`).
-
-**Declaration (2026-12-22, before any new LP2 word-length statistic; LP2's mean 4.47 was already pinned above).**
-Reference figures (scratch, no LP2): Emerson in runes has 4.250 runes per word overall, and its 31 blocks of 12,956
-runes range 3.996–4.664 (median 4.197). Liber AL has 3.629, Self-Reliance 4.058 and the LP solved text 3.996. Single-rune
-words are 3.15–3.72 % of the words (Deor 14.2 %, a poem, not used).
-- **Question.** (a) Is LP2's segmentation ordinary for English in runes? (b) Can word lengths tell M4-with-nulls apart
-  (ρ = 9.6 % null runes inserted inside words) from no nulls?
-- **Statistics.** S1 mean runes per word. S2 share of single-rune words. S3 the lag-1 autocorrelation of word lengths.
-  S4 the lag-2 cipher repeat rate. S1–S3 are measured on the text's own layout. S4 is measured on its cipher (flat key +
-  `anti_doublet` for plain blocks; for null blocks the M4 stream is a flat key with every doublet re-drawn, then nulls
-  inserted).
-- **Reference and power.** The 31 Emerson blocks as plain, and the same 31 blocks with nulls (each output rune a null
-  with probability ρ, nulls kept inside the word they fall in, seeded), so two ranges per statistic. A statistic
-  **separates** iff the plain and null ranges do not overlap.
-- **Rule.** For a separating statistic: LP2 inside the plain range only means **nulls excluded by Sk**. Inside the null
-  range only means **nulls favoured by Sk** (then a declared follow-up, not a claim). Otherwise it is inconclusive. A
-  statistic that does not separate is **no power**, and LP2's value is recorded as a measurement against the plain range
-  ("ordinary" or "outside"). Expected from the figures above: S1 does not separate (4.04 → 4.47 lies inside the plain
-  spread), so AN will probably be no power on S1.
-- **Not doing:** clause lengths and word-length n-gram refrains (no model predicts them; recorded as a measurement only
-  if cheap), any other null rate.
-- **Outputs.** reference/findings/stage_an_shapes.tsv (per block and LP2: S1–S4, plain and null). Runner
-  tools/run_stage_an.py, test tests/test_stage_an.py. **Blast radius:** additive. **Rollback:** `git revert`.
 
 #### AO: scan overlay
 
@@ -347,6 +257,8 @@ the power of `detect.log_lr` per rune. Worth doing before AQ and AR.
 
 | Date | Stage | Result | Commits |
 |---|---|---|---|
+| 2026-12-22 | **AN** word shapes | Declared first (`beb7c17`) with the reference spread (Emerson blocks 3.996–4.664 runes per word). S1–S4 on 31 Emerson blocks, plain and with 9.6 % nulls: **no statistic separates**, so M4-with-nulls is open. LP2 is ordinary on S1, S2 and S4; S3 (−0.015) is just outside the plain range, recorded only → findings §37 | `beb7c17` + this |
+| 2026-12-22 | **AM** fixed-letter multiplier streams | Declared first (`beb7c17`); runner committed before LP2 was scored (`88c7d35`). Exact indicator log LR over 19 word-position classes (Emerson model, held-out positives), 841 (x, y) × 9 scopes. Controls valid (negatives ≤ +3.61; 11 / 261 cells untestable, x = ᛗ throughout). **No pass** (best +3.66). 7,093 excluded, 157 inconclusive; AM-2 untestable, LP2 at its null (z 0.30) → **C30**, findings §36 | `beb7c17` `88c7d35` + this |
 | 2026-11-14 | **AK** label coincidences | Declared first (`59c5b56`), replacing the draft's flat null (biased +3.5 % by a shared c_{i−1}) with a simulated one; runner committed before LP2 was scored (`729d34f`). 307 labels: 66 two-rune contexts (lags ≤ 12), the three-rune context, 6 units × own period-L key (L = 1–40). Controls valid (negative max z 3.60; positive z 9.2–471). **Nothing fires** (max z 3.29). 285 excluded, line × 18 not excluded, 21 untestable or empty → **C29**, findings §35 | `59c5b56` `729d34f` + this |
 | 2026-11-14 | **AJ** anatomy of the 86 survivors | Declared first (`45bc943`); runner committed before LP2 was scored (`8e31dc6`). 17 statistics against 10⁶ uniform draws of 86 pairs, family α = 10⁻³. Controls valid; T4 (word class, not blind) untestable by its planted control. **Nothing fires** (min p = 0.011). M3 excluded (power 100 / 100 at φ ≥ 0.5), survivors ignore layout, no neighbour or triple signature → **L6**, findings §34 | `45bc943` `8e31dc6` + this |
 | 2026-11-13 | **AI** OutGuess payload depth | Backlog renumbered AI–AT, C21–C28 overlaps marked (`2680879`). Declared first (`9d79642`), replacing the draft's uniformity test, which an extraction artefact also fails. Runner committed before the payloads were scored (`2cfaa6d`). 248 controls valid. **RELATED**: bits agree 51.5 % (z ≥ 20) but flat by bit phase (S1 p ≥ 0.37). No byte-oriented depth, so nothing to crib; AP item 2 demoted, 2a added → findings §33 | `9d79642` `2cfaa6d` + this |
