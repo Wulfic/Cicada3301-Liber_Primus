@@ -43,6 +43,7 @@ One row per constraint, with the test that pins it. **This is the index. The sec
 | C29 | No alphabet chosen by two earlier cipher runes (c_{i−a}, c_{i−b}), 1 ≤ a < b ≤ 12, or by the three runes (c_{i−1}, c_{i−2}, c_{i−3}), under any alphabets (so no c = p + f(c_{i−a}, c_{i−b}) for any table f); no key of each unit's own with period L = 1–40 (any alphabets) for sections, paragraphs, clauses, pages and the stretches between survivors, nor for lines with L = 1–17 or 19 | 0 of 307 labels fire (max z 3.29 vs 5); 285 excluded at K ≤ positive mean − 5 sd; positive controls z ≥ 9.2 | `test_recorded_verdicts`, `test_headline_k_recomputes_from_the_corpus` | 35 |
 | C30 | No plaintext letter passes through to one cipher rune: c = a_i·(p − x) + y with any multiplier stream a_i ∈ 1–28 and fixed (x, y), for 28 of 29 letters x (not ᛗ) and every y, in the continuous stream; per section 99 % of testable pairs (multiplicative and affine Vigenère with a fixed part) | best Λ +3.66 vs +30; 7,093 of 7,569 excluded at ≤ −10, continuous best −110.5; negatives ≤ +3.61 | `test_recorded_verdicts`, `test_continuous_lambdas_recompute_from_the_corpus` | 36 |
 | C31 | The key of no section is a linear recurrence mod 29 of order ≤ 3 (k_i = Σ a_j·k_{i−j}, a_m ≠ 0: LFSRs, Fibonacci/Lucas, tribonacci, progressive, affine generators), additive or Beaufort, from any register, with ≤ ~4 % free values (re-keys, glitches, slips) | 0 of 390,208 runs fire (highest +11.6 vs +30); 48,775 of 48,776 (taps, mode) excluded in all 8 sections; controls 719 / 720 fire, 480 / 480 negatives excluded | `test_recorded_verdicts`, `test_rows_recompute_from_the_corpus` | 38 |
+| C32 | The scan-32 square's recipe as a stream, ±(3301 − p((F_n mod M) + 1)) mod 29 for M ∈ {29, 60, 256, 761, 1033, 1729, 3301}, is not the key from any phase, any mode and shift, per section or continuous, drift-tolerant (in step: C23) | best real decode −53.7 vs pass +30; 378 of 378 testable cells ≤ −10 | `test_family_is_complete_and_fails` | 43 |
 
 **The leak** (how the 86 survivors are spread, §7):
 
@@ -1889,3 +1890,23 @@ Six red lines on mapped LP2 pages start nothing in the master:
 candidate unit boundaries for a later declared restart test (C22, C26, C29 used only the master's units). With so few
 units such a test would be weak. Fixing the pages that do not map (drawings, dots) is a better next step for AO than
 any reading by eye, given §40's lesson.
+
+## 43. The square's Fibonacci-prime recipe, run as a generator, is not the key even under drift (2026-12-22, TODO stage AR)
+
+Declared in `TODO.md` (`b86218d`) before the runner existed (`6fa4a4a`). Run: `python -m tools.run_stage_ar` (minutes).
+Rows are in [`stage_ar_candidates.tsv`](stage_ar_candidates.tsv) and [`stage_ar_controls.tsv`](stage_ar_controls.tsv).
+Tests: `tests/test_stage_ar.py`.
+
+**Model.** The scan-32 square is the only recipe printed inside LP2: |3301 − p(F + 1)| over the Fibonacci numbers. The
+runner's formula reproduces all 16 cells. As a stream, k_n = v(F_n mod M) mod 29, with v = |3301 − p(x + 1)| or
+3301 − p(x + 1), and M ∈ {29, 60, 256, 761, 1033, 1729, 3301}. The Pisano periods are 14–2,068, so C23 already excludes
+every key in step. This stage adds only drift tolerance: stage R's decode with a uniform prior over every phase, in 3
+modes × 29 shifts × 10 alignments, for 12,180 decodes.
+
+**Result: nothing passes.** The best decode is +3.06, on section 10's 9 runes. The best on a real section is −53.7.
+378 of 420 cells are excluded, and the other 42 are all section 10. The controls pass (positives ≥ +188.7, negatives
+≤ −59.3).
+
+**Reading.** The square's own recipe, read as a key generator mod any of seven Cicada moduli, is not LP2's key under
+drift either. With C23 in step, the recipe is closed for these moduli. Other moduli, and generators that index the
+primes differently, are not covered.

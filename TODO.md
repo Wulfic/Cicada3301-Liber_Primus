@@ -57,7 +57,6 @@ had checked. Stage AJ (findings §34) has since excluded M3 and confined M4 to s
 | AO | Scan overlay: red titles, initials, dots, cuneiform | scans on disk | 1–2 sessions | Data the master drops. Feeds AQ; sub-sections would be new unit labels for AK's test |
 | AP | Provenance, missing OutGuess output, signed messages, the ledgers' own lists | network (pre-approved) | 1 session | Items 1 and 2a done (§40: payloads are artefacts; 8 signed messages recovered). Left: item 3 for messages outside the scans, item 4 the ledgers' lists |
 | AQ | Named streams on the lag-1 difference, then consumed backwards, then φ(n)-type functions | no | 1 hour of compute each | Catalog row 11 at the one lag that is anomalous |
-| AR | The square as a generator: Fibonacci mod M as a prime index | no | 1 hour | The only recipe printed inside LP2. Low prior |
 
 #### AO: scan overlay
 
@@ -187,31 +186,6 @@ results).**
 - **Outputs.** reference/findings/stage_aq2_candidates.tsv, reference/findings/stage_aq2_controls.tsv. Runner
   tools/run_stage_aq2.py (it imports family 1's runner), test tests/test_stage_aq.py.
 
-#### AR: the square as a generator
-
-The square is the only recipe printed inside LP2, and it sits directly above section 11. Its 16 cells stop at F = 987
-only because the square is full.
-
-**Model.** k_n = (3301 − p((F_n mod M) + 1)) mod 29, for a short declared list of moduli M, signed and unsigned,
-continuous, from any start. A few hundred decodes through `detect.log_lr`. **Overlap:** the key is periodic with the
-Pisano period π(M). C23 excludes every in-step period from 11 to 11,781, so only moduli with π(M) > 11,781 are new in
-step (π(M) ≤ 6M, so M > 1,963). A key that restarts per section is C22. Smaller moduli and per-section restarts
-add only drift tolerance, so declare them as such or drop them.
-
-**Declaration (2026-12-22, before the runner exists; drift tolerance only, as above).**
-- **Model.** k_n = v(F_n mod M) mod 29 with v(x) = |3301 − p(x + 1)| (the square's own form, `square` variant) or
-  3301 − p(x + 1) (`signed`), p(n) the n-th prime, and F_n the Fibonacci numbers from F_0 = 0. The key is cyclic with
-  the Pisano period π(M). M ∈ {29, 60, 256, 761, 1033, 1729, 3301} (29, the base-60 grid, bytes, the onion cookie, the two
-  magic sums, Cicada).
-- **Not already excluded because:** every π(M) here is ≤ 3,300, so C23 excludes each key **in step**. C9 covers drift
-  only for periods ≤ 25. This stage adds drift tolerance, nothing else.
-- **Decode.** Stage R's `score_cyclic`: a uniform prior over all π(M) phases, drift-tolerant, 3 modes × 29 shifts × 10
-  alignments. Family: 7 × 2 × 870 = 12,180 decodes, bound 12,180 · e^−30 ≈ 1.1 × 10⁻⁹. Controls: stage R's
-  `controls` (positives ≥ +30, negatives < +30, sizes 729 and 3,316, rekey fresh and next).
-- **Pass** ≥ +30. **Excluded:** a (key, alignment, mode) whose 29 shifts are all ≤ −10, for a key whose controls pass.
-- **Outputs:** reference/findings/stage_ar_candidates.tsv, reference/findings/stage_ar_controls.tsv. Runner
-  tools/run_stage_ar.py, test tests/test_stage_ar.py. **Blast radius:** additive. **Rollback:** `git revert`.
-
 **Considered and dropped.**
 
 | Idea | Why it is out |
@@ -242,6 +216,7 @@ the power of `detect.log_lr` per rune. Worth doing before AQ and AR.
 
 | Date | Stage | Result | Commits |
 |---|---|---|---|
+| 2026-12-22 | **AR** the square as a generator | Declared first (`b86218d`), drift tolerance only (C23 covers in step); runner before the run (`6fa4a4a`). 14 keys, 12,180 decodes. **No pass** (best real −53.7); 378 / 378 testable cells excluded → **C32**, findings §43 | `b86218d` `6fa4a4a` `e48ab1e` + this |
 | 2026-12-22 | **AO-1 / AO-1b** red census | Declared first (`33efa7e`, `ed1c906`). AO-1 void (margin vines); AO-1b maps 37 / 75 pages, 4 / 4 mapped LP2 section starts red, below the declared 7: **void** for the unit question. Measurement: unmarked red initials and a red passage at scans 20, 70, 71 → findings §42. Left in AO: pages that do not map; dots, cuneiform, drawings | `33efa7e` `ed1c906` + this |
 | 2026-12-22 | **AU** signed hex blocks of scans 01, 02 | Declared first (`50e67f3`); runner before the run (`a2d5a34`). Structure (D 254 / 250), depth with 00 (D 248–253), grid running key (min D 140), 3,480 LP2 decodes (best real −61.3): **nothing passes** → findings §41 | `50e67f3` `a2d5a34` + this |
 | 2026-12-22 | **AP 2a** reproduce OutGuess | Declared first (`5fb92ed`). Debian outguess 1:0.4-2 in Docker, default key, the repo's 75 scans. Scans 17/21/43 reproduce the payloads **byte for byte** → H-raw confirmed, payloads closed. 65 scans read the artefact header (seed 41408, len 58,152). Recovered 8 signed messages (00–03, 10–13), all verified against Cicada's key; scan 03 hides a rune-line JPEG (by-eye reading unchecked). Item 1 README written → findings §40 | `5fb92ed` + this |

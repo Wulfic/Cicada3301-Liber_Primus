@@ -14,7 +14,7 @@ disagrees with the tests, the tests win, and this page needs fixing.
 match their scans, so most older "discoveries" were artifacts (see §4.3). Now one canonical transcription
 (`data/canonical/`) is read by one tested loader (`tools/lpcore`), and every solved section decrypts from it exactly.
 
-The unsolved LP2 cipher is pinned down by thirty-one constraints (§3.2, C1–C31; each with its test in the
+The unsolved LP2 cipher is pinned down by thirty-two constraints (§3.2, C1–C32; each with its test in the
 [findings §0 register](reference/findings/lp2_logic_findings_2026-09-29.md#0-constraint-register)). In short: an additive
 stream over mod 29, plus an anti-doublet re-keying rule that leaks about 19 % of the time.
 - **The key stream** is near-flat mod 29 and aperiodic. Its values come from an alphabet of at least ~30 symbols,
@@ -123,6 +123,8 @@ block, no grid running key and no LP2 key (best real decode −61.3).
 Stage AO (findings §42) measures red ink on all 75 scans by machine. Its unit check is void (too few mapped section
 starts), but it finds red initials and a red passage inside sections 8 and 15 (scans 20, 70, 71) that the master's
 marks do not record.
+Stage AR (findings §43) runs the square's own recipe (Fibonacci-indexed primes, mod seven Cicada moduli) as a
+drift-tolerant key: nothing passes (best real −53.7) (C32).
 
 **Next actions, in order** (all low prior; detail in [findings §6–§32](reference/findings/lp2_logic_findings_2026-09-29.md)):
 
@@ -269,6 +271,8 @@ The evidence is in findings §2 (C1–C7), §7 (C8), §8 (C9), §9 (C10–C11), 
   stretches, ≤ 17 or 19 for lines (findings §35).
 - **Not a linear recurrence (C31):** no section's key obeys k_i = Σ a_j·k_{i−j} (mod 29) of order ≤ 3, from any
   register, additive or Beaufort, with up to ~4 % re-keys, glitches or slips (findings §38).
+- **Not the square's recipe (C32):** ±(3301 − p((F_n mod M) + 1)) mod 29 for seven Cicada moduli, any phase,
+  drift-tolerant (findings §43).
 - **No fixed letter (C30):** no plaintext letter x maps to one cipher rune y under c = a_i·(p − x) + y with any multiplier
   stream, for 28 of 29 letters (not ᛗ) in the continuous stream (findings §36).
 
@@ -442,6 +446,7 @@ The ordered list is in §1. These questions are also open and cheap to state:
 
 | Date | What happened | Commits |
 |---|---|---|
+| 2026-12-22 | **The square as a generator** (TODO AR): 14 keys (7 moduli × 2 forms), stage R's phase-free decode, 12,180 decodes. Controls ≥ +188.7 / ≤ −59.3. **No pass** (best real −53.7); 378 / 378 testable cells excluded. **C32** | `b86218d` `6fa4a4a` `e48ab1e` + this commit |
 | 2026-12-22 | **Red census of the scans** (TODO AO-1, AO-1b): machine red detection in Docker. AO-1 void (margin vines broke line detection); AO-1b maps 37 / 75 pages but only 4 LP2 section starts (needs 7): **void** for the unit question. Measurement: red initials and a red passage inside sections 8 and 15 (scans 20, 70, 71) that the master does not mark | `33efa7e` `ed1c906` + this commit |
 | 2026-12-22 | **Signed hex blocks of scans 01 and 02** (TODO AU): structure, pairwise depth with 00, the grid running-key search and 3,480 drift-tolerant LP2 decodes. **Nothing passes** (D ≥ 248 in depth, ≥ 140 on the grid; best real decode −61.3) | `50e67f3` `a2d5a34` + this commit |
 | 2026-12-22 | **OutGuess reproduced** (TODO AP 2a): Debian outguess 0.4 in Docker, default key, all 75 scans. Scans 17/21/43 give the payloads **byte for byte** (H-raw confirmed; payloads closed). 8 signed messages recovered and verified against Cicada's key (scans 00–03, 10–13); scan 03 hides a rune-line JPEG. `data/outguess/README.md` | `5fb92ed` + this commit |
