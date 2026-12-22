@@ -222,6 +222,34 @@ add only drift tolerance, so declare them as such or drop them.
    serialisations) against the AN END hash. SHA-256, SHA-1 and MD5 against windows of the grid. A pass is an exact
    match, so the family's size costs nothing.
 
+**Declaration (2026-12-22, before the runner exists; no RC4 output or digest of any object compared yet).** The digests
+are in `tools/lpcore/digests.py`, committed with this text. Keccak-512's sponge with SHA-3 padding equals hashlib's
+sha3_512, and Whirlpool matches the ISO vectors for "" and "abc" (`tests/test_digests.py`).
+- **AS-1, RC4.** Key: the grid's 256 bytes (`keys.grid_bytes`) in stage Y's 4 readings (R, R-rev, C, C-rev). Drop
+  n ∈ {0, 256, 512, 768, 1024, 1536, 3072, 4096} bytes of keystream. XOR onto the payloads' two shared parts: the head
+  [0, 1,417) and the tail [56,199, 58,152) of page_17.bin. The runner asserts that all three payloads agree there.
+  That is 4 × 8 × 2 = 64 trials. Statistic: D = distinct byte values in the output. **Pass** iff D ≤ 120. Uniform
+  output gives D ≈ 255, and P(D ≤ 120) < 10⁻¹⁰⁰ for 1,417 bytes. English ASCII, hex or base64 gives D ≤ 100.
+  **Controls:** RC4 equals the three published test vectors (Key/Plaintext, Wiki/pedia, Secret/Attack at dawn). One
+  planted positive per reading: 1,417 bytes of Emerson ASCII under RC4(reading, drop 768), recovered with D ≤ 120.
+- **AS-2, digest census.** Objects: (a) every tracked file under data/ and pages/ (git ls-files, 410 files, raw bytes);
+  (b) the grid in the 4 readings as raw bytes and as lower- and upper-case hex text; (c) the payloads' shared head,
+  shared tail and each payload's differing middle; (d) the solved English per section and whole, as words joined by
+  single spaces (as given, and lower-case) and with no spaces; (e) each LP2 segment's runes as UTF-8, and its Latin
+  transliteration with words joined by hyphens, plus the whole of LP2 both ways. Functions: SHA-512, SHA3-512,
+  BLAKE2b-512, SHAKE256-512, SHA-512∘SHA-512, Keccak-512, Whirlpool. **Pass** iff a digest equals the AN END hash
+  (`keys.an_end_hash`) or its byte reversal.
+- **AS-3, grid windows.** SHA-256, SHA-1, MD5 and the seven 512-bit digests of every AS-2 object against every
+  same-length window of the grid in the 4 readings. **Pass** iff any digest equals a window.
+- **Controls for AS-2/3:** a planted object (its SHA-512 written as the target, and its MD5 written into a copy of the
+  grid at offset 100) must be found. The run is void if a plant is missed.
+- **Expected if false:** no match anywhere (chance per comparison ≤ 2^−128). **Expected if true:** an exact match.
+- **Not covered:** objects not on disk (the deep-web page itself, other scans, signed messages, which is AP's job),
+  other serialisations, salted or keyed hashes, and RC4 keyed by part of the grid.
+- **Outputs.** reference/findings/stage_as_rc4.tsv (64 rows) and reference/findings/stage_as_census.tsv (one row per
+  object: name, size and its SHA-512 prefix, so the census can be audited). Runner tools/run_stage_as.py, test
+  tests/test_stage_as.py. **Blast radius:** additive. **Rollback:** `git revert`.
+
 #### AT: seeded generators (catalog row 22)
 
 Hash chains and counters (SHA-512, Whirlpool, SHA-256, MD5), RC4, and Python 2's Mersenne Twister, seeded with the
