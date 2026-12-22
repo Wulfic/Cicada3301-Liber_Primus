@@ -1861,3 +1861,31 @@ each 991 bytes like scan 00's.
 **Reading.** The three blocks are uniform bytes, independent of each other (no shared keystream), and unrelated to the
 grid or LP2 under any declared reading. Whatever they encrypt was for the 2014 puzzle. Dukotah's ledger reaches the same
 place for the 2014 onion hex generally ([ledger map](../community/ledgers_2026-12-22.md)).
+
+## 42. The red census of the scans: void for the unit question, with red passages the master does not mark (2026-12-22, TODO stage AO)
+
+Declared in `TODO.md`: AO-1 in `33efa7e` and AO-1b in `ed1c906`, each before its measurement. Runner
+`tools/run_stage_ao.py` (numpy, scipy and Pillow in a Debian container; the repo's Python has no image library). Rows
+are in [`stage_ao_red.tsv`](stage_ao_red.tsv) (one per red component) and [`stage_ao_pages.tsv`](stage_ao_pages.tsv).
+Tests: `tests/test_stage_ao.py`.
+
+**Method.** A red pixel has R ≥ 150 and R − max(G, B) ≥ 80. Components are taken on 4 × 4 blocks. Text lines come from
+dark-row runs. A page is mapped to the master when its detected line count equals the master's rune-line count.
+
+**AO-1: void.** Decorative vines in the margins made nearly every row dark, so only 12 of 75 pages mapped, and none
+holds an LP2 section start. **AO-1b** counts dark rows only in the central band (x from 25 % to 75 % of the width) and
+maps 37 of 75 pages. The declared check needed at least 7 mapped LP2 section starts with red. Only 4 section starts
+fall on mapped pages, all 4 red. So **AO-1b is also void** for the unit question, by its own rule. Pages with drawings,
+dots or the grid still mis-count their lines.
+
+**Measurement (not a test).** Of 371 red components, 44 sit on master segment-start lines and 18 on paragraph starts.
+Six red lines on mapped LP2 pages start nothing in the master:
+- scan 20, lines 2 and 8 of section 8: two large red initials (about 150 × 500 px);
+- scan 70, lines 5–7 of section 15: a passage of red runes. It starts after a ⁘ mark at the end of line 6 and ends at
+  the red dotted end-mark, and is checked by eye as present, not read;
+- scan 71, line 2 of section 15: a large red initial.
+
+**Reading.** The master's `&` and `$` marks do not record every red initial or red passage in LP2. These six lines are
+candidate unit boundaries for a later declared restart test (C22, C26, C29 used only the master's units). With so few
+units such a test would be weak. Fixing the pages that do not map (drawings, dots) is a better next step for AO than
+any reading by eye, given §40's lesson.

@@ -120,6 +120,9 @@ scans. They are extraction artefacts and are closed as key material. The same ru
 done this, and the rune image in scan 03's message is the 2014 fourth-onion pointer the community solved then.
 Stage AU (findings §41) tests the two new signed hex blocks (scans 01 and 02): uniform bytes, no depth with scan 00's
 block, no grid running key and no LP2 key (best real decode −61.3).
+Stage AO (findings §42) measures red ink on all 75 scans by machine. Its unit check is void (too few mapped section
+starts), but it finds red initials and a red passage inside sections 8 and 15 (scans 20, 70, 71) that the master's
+marks do not record.
 
 **Next actions, in order** (all low prior; detail in [findings §6–§32](reference/findings/lp2_logic_findings_2026-09-29.md)):
 
@@ -439,6 +442,7 @@ The ordered list is in §1. These questions are also open and cheap to state:
 
 | Date | What happened | Commits |
 |---|---|---|
+| 2026-12-22 | **Red census of the scans** (TODO AO-1, AO-1b): machine red detection in Docker. AO-1 void (margin vines broke line detection); AO-1b maps 37 / 75 pages but only 4 LP2 section starts (needs 7): **void** for the unit question. Measurement: red initials and a red passage inside sections 8 and 15 (scans 20, 70, 71) that the master does not mark | `33efa7e` `ed1c906` + this commit |
 | 2026-12-22 | **Signed hex blocks of scans 01 and 02** (TODO AU): structure, pairwise depth with 00, the grid running-key search and 3,480 drift-tolerant LP2 decodes. **Nothing passes** (D ≥ 248 in depth, ≥ 140 on the grid; best real decode −61.3) | `50e67f3` `a2d5a34` + this commit |
 | 2026-12-22 | **OutGuess reproduced** (TODO AP 2a): Debian outguess 0.4 in Docker, default key, all 75 scans. Scans 17/21/43 give the payloads **byte for byte** (H-raw confirmed; payloads closed). 8 signed messages recovered and verified against Cicada's key (scans 00–03, 10–13); scan 03 hides a rune-line JPEG. `data/outguess/README.md` | `5fb92ed` + this commit |
 | 2026-12-22 | **RC4 grid key and digest census** (TODO AS): pure-Python Keccak-512 and Whirlpool (checked against hashlib and the ISO vectors). 64 RC4 trials at the uniform level; 3,297 digests vs the AN END hash and 4,710 vs grid windows: **no match** | `4b2d01f` `c7c1d0b` + this commit |
