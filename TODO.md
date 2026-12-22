@@ -181,6 +181,16 @@ dot and cuneiform numbers as named values for AQ; a check on M5 (do the marks li
    the right images, see item 1). Byte-identical output proves H-raw and closes the payloads as key material. Any
    difference is the first real evidence of an embedded message. Needs an OutGuess build, or a JPEG coefficient reader
    plus OutGuess's iterator in Python, checked against a known stego file.
+   **Declaration of 2a (2026-12-22, before any extraction has been run).** Tool: the `outguess` package of a Debian
+   stable container (the maintained 0.4 line, which reads 0.2 data; version recorded), with the build outside the repo
+   per the owner's 2026-11-14 answer. Command: `outguess -r <scan>.jpg <out>`, with no `-k`, so OutGuess uses its
+   built-in default key. Inputs are copies of `pages/page_17/images/17.jpg`, `21.jpg` and `43.jpg`, with their
+   SHA-256 recorded. **H-raw confirmed** iff all three outputs equal `data/outguess/page_17.bin`, `page_21.bin` and
+   `page_43.bin` byte for byte. The payloads are then extraction artefacts of the repo's own scans and are closed as key
+   material. **Not reproduced** iff any output differs. That is a result, not a claim of a message: it means another
+   image, tool, key or version. A declared follow-up then compares image hashes with the community archive. As a
+   measurement only, the same command runs on all 75 scans (output length and SHA-256 per scan). Outputs:
+   reference/findings/stage_ap_outguess.tsv and data/outguess/README.md (provenance, item 1). Rollback: `git revert`.
 3. Put Cicada's signed messages in `reference/sources/` with their `gpg --verify` results, so that hints such as "its
    words are the map, their meaning is the road, and their numbers are the direction" stop being memory-tier.
 4. Read both ledgers' own lists: the 46 sequences and what "chain form" means, and Dukotah's generators and seeds.
