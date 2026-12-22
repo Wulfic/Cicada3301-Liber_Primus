@@ -58,7 +58,6 @@ had checked. Stage AJ (findings §34) has since excluded M3 and confined M4 to s
 | AP | Provenance, missing OutGuess output, signed messages, the ledgers' own lists | network (pre-approved) | 1 session | Items 1 and 2a done (§40: payloads are artefacts; 8 signed messages recovered). Left: item 3 for messages outside the scans, item 4 the ledgers' lists |
 | AQ | Named streams on the lag-1 difference, then consumed backwards, then φ(n)-type functions | no | 1 hour of compute each | Catalog row 11 at the one lag that is anomalous |
 | AR | The square as a generator: Fibonacci mod M as a prime index | no | 1 hour | The only recipe printed inside LP2. Low prior |
-| AT | Seeded hash chains and PRNGs (catalog row 22) | after AP | — | Cannot say what it adds until the ledgers' seed lists are read |
 
 #### AO: scan overlay
 
@@ -99,7 +98,7 @@ dot and cuneiform numbers as named values for AQ; a check on M5 (do the marks li
    reference/findings/stage_ap_outguess.tsv and data/outguess/README.md (provenance, item 1). Rollback: `git revert`.
 3. (Partly done 2026-12-22: the 8 messages hidden in the scans are in `data/outguess/`, verified, §40.) Put Cicada's other signed messages in `reference/sources/` with their `gpg --verify` results, so that hints such as "its
    words are the map, their meaning is the road, and their numbers are the direction" stop being memory-tier.
-4. Read both ledgers' own lists: the 46 sequences and what "chain form" means, and Dukotah's generators and seeds.
+4. ~~Read both ledgers' own lists.~~ **Done 2026-12-22:** [`reference/community/ledgers_2026-12-22.md`](reference/community/ledgers_2026-12-22.md). Chain form is c_i = c_{i−1} + s_i, s_i ∈ 1–28. AT is covered by Dukotah and dropped.
 
 Network access is pre-approved by the owner (2026-11-13).
 
@@ -176,12 +175,6 @@ reference and third member, and has already been tested as a key (stages R, Y).
   reference/findings/stage_au_lp2.tsv. Runner tools/run_stage_au.py, test tests/test_stage_au.py. **Blast radius:**
   additive. **Rollback:** `git revert`.
 
-#### AT: seeded generators (catalog row 22)
-
-Hash chains and counters (SHA-512, Whirlpool, SHA-256, MD5), RC4, and Python 2's Mersenne Twister, seeded with the
-book's words and numbers, mapped to runes by mod and by rejection. Blocked on AP item 4: Dukotah's ledger already ran
-"common KDFs and PRNGs", and without its seed list this stage cannot say what it adds.
-
 **Considered and dropped.**
 
 | Idea | Why it is out |
@@ -195,6 +188,7 @@ book's words and numbers, mapped to runes by mod and by rejection. Blocked on AP
 | The grid as an RSA signature by 7A35090F | Wrong size (findings §22, X3) |
 | LP2 as base-29 or base-28 data, a file and not text | Parked. No test proposed, and the word and clause marks would be decoration |
 | Section illustrations as method hints (roots, the loop, cuneiform) | Themes until AO turns them into values |
+| AT: seeded hash chains, PRNGs and KDFs (catalog row 22) | Dukotah's ledger ran 2.52 × 10⁹ seeded-PRNG decodes, all 2³² Py2.7-MT seeds and 692k KDF configs ([ledger map](reference/community/ledgers_2026-12-22.md)). Reopen only with a new named seed source |
 
 **Detector upgrade, not a hypothesis.** Emissions by position in the word (a single-rune word is A or I) would raise
 the power of `detect.log_lr` per rune. Worth doing before AQ and AR.

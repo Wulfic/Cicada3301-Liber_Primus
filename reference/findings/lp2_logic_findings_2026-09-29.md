@@ -1767,6 +1767,9 @@ section 7's 729 runes without crossing −10.
   with Fibonacci-, Lucas- and tribonacci-type keys and affine generators. It also closes the order-3 periods 12,194 and
   24,388, which lie beyond C23.
 - The archived 2026-03 "LFSR(2)/(3), 0 candidates" runs used misaligned pages and fixed sync. This replaces them.
+- **Prior community coverage** ([ledger map](../community/ledgers_2026-12-22.md)): Dukotah ran every Fibonacci-mod-29
+  seed and Leo ran Fibonacci and Lucas keys, both in fixed sync. This stage generalises that to every tap vector of
+  order ≤ 3, with drift tolerance.
 
 **What this does not cover.** Order 4 or more. Recurrences mod M ≠ 29 reduced mod 29 (stage AR's family). Binary LFSRs
 mapped to runes. Nonlinear recurrences. A recurrence plus a second independent stream. Disruption well above 4 % of
@@ -1792,6 +1795,10 @@ table form equals a byte-level reference. RC4 matches the three published vector
   3,297 digests, and none equals the AN END hash or its reversal.
 - **AS-3, grid windows.** The same objects under 10 functions give 4,710 digests. None appears in any window of the
   grid in any reading.
+
+**Prior community coverage.** Leo's `hash_hunt.py` (2026-09) hashed 692,438 archive-derived candidates under SHA-512
+with no match ([ledger map](../community/ledgers_2026-12-22.md)). AS-2 adds the other six functions over this repo's
+own objects.
 
 **Reading.** Exact tests, so no false positives. The grid does not key RC4 over the payloads' shared parts. Stage AP
 (§40) shows those parts are an extraction artefact anyway. The AN END hash is not the digest of anything on disk under
@@ -1821,6 +1828,11 @@ are closed as key material. That covers stage R's three payload sources, stage W
 Scan 08 holds the unsigned "For those who have fallen behind" note. Scan 04 gives 7,524 non-text bytes under its own
 header (seed 38370) and is unclassified. The repo had only scans 00 and 08 before. The hex blocks of scans 01 and 02,
 the rune image of scan 03 and the four squares are new on disk.
+
+**Prior community coverage.** This replicates both 2026 ledgers ([ledger map](../community/ledgers_2026-12-22.md)).
+Leo ran outguess 0.2 on all 75 images on 2026-09-07, with no key and with 96 keys, and recovered the same messages and
+the 58,152-byte garbage. Dukotah built OutGuess 0.4 from source and recovered the known payloads. What is new here is
+byte identity with this repo's own payload files, which closes stage AI's question, and the signature verification.
 
 **Reading.** Stage AI's H-raw is now a fact. The rune image from scan 03 is a short new rune text. Its by-eye
 transcription in the README is unchecked and is not used as data until the owner confirms it.
