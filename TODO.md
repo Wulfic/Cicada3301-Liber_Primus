@@ -156,6 +156,26 @@ Pisano period π(M). C23 excludes every in-step period from 11 to 11,781, so onl
 step (π(M) ≤ 6M, so M > 1,963). A key that restarts per section is C22. Smaller moduli and per-section restarts
 add only drift tolerance, so declare them as such or drop them.
 
+#### AU: the signed hex blocks of scans 01 and 02 (new primary sources, findings §40)
+
+**Declaration (2026-12-22, before the runner exists; the blocks have not been decoded or measured beyond their file
+sizes).** Sources: the hex body of `data/outguess/page_01.txt` and `page_02.txt` (between the "Hash:" header and the
+signature, whitespace removed), parsed as stage R parses page_00. Scan 00's block (`run_stage_r.page_00_bytes`) is the
+reference and third member, and has already been tested as a key (stages R, Y).
+- **AU-1, structure.** For 01 and 02: length, D (distinct bytes), magic-byte signatures (stage X's list),
+  zlib/gzip/bz2/lzma decompression. **Pass** iff a signature matches, a decompressor succeeds, or D ≤ 120.
+- **AU-2, depth.** XOR and the difference mod 256 of each pair among 00, 01 and 02, aligned at byte 0, over the common
+  length. **Pass** iff D ≤ 120 (uniform bytes give D ≈ 250 at ~1,000 bytes; text, hex and base64 give ≤ 100).
+- **AU-3, the grid's running key.** Stage Y's search with 01 and 02 as cyclic keys from every phase: 4 readings × 4 ops.
+  **Pass** iff D ≤ 120 in any trial (stage Y's rule, 3.79 × 10⁻¹⁷ per trial).
+- **AU-4, the LP2 key.** Stage R's family for 01 and 02: mappings mod and reject × 3 modes × 29 shifts × 10 alignments,
+  with a uniform prior over every cyclic phase, so 3,480 decodes. **Pass** ≥ +30. **Excluded:** a (source, alignment,
+  mode) whose 29 shifts are all ≤ −10, if the source's controls pass (stage R's positives ≥ +30, negatives < +30).
+- **Not doing:** the magic squares of scans 10–13 (2014 hidden-service instructions; no model makes them a key), and
+  scan 03's rune line until its transcription is checked. **Outputs:** reference/findings/stage_au_results.tsv,
+  reference/findings/stage_au_lp2.tsv. Runner tools/run_stage_au.py, test tests/test_stage_au.py. **Blast radius:**
+  additive. **Rollback:** `git revert`.
+
 #### AT: seeded generators (catalog row 22)
 
 Hash chains and counters (SHA-512, Whirlpool, SHA-256, MD5), RC4, and Python 2's Mersenne Twister, seeded with the
