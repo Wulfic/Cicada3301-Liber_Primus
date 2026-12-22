@@ -155,6 +155,20 @@ Pisano period π(M). C23 excludes every in-step period from 11 to 11,781, so onl
 step (π(M) ≤ 6M, so M > 1,963). A key that restarts per section is C22. Smaller moduli and per-section restarts
 add only drift tolerance, so declare them as such or drop them.
 
+**Declaration (2026-12-22, before the runner exists; drift tolerance only, as above).**
+- **Model.** k_n = v(F_n mod M) mod 29 with v(x) = |3301 − p(x + 1)| (the square's own form, `square` variant) or
+  3301 − p(x + 1) (`signed`), p(n) the n-th prime, and F_n the Fibonacci numbers from F_0 = 0. The key is cyclic with
+  the Pisano period π(M). M ∈ {29, 60, 256, 761, 1033, 1729, 3301} (29, the base-60 grid, bytes, the onion cookie, the two
+  magic sums, Cicada).
+- **Not already excluded because:** every π(M) here is ≤ 3,300, so C23 excludes each key **in step**. C9 covers drift
+  only for periods ≤ 25. This stage adds drift tolerance, nothing else.
+- **Decode.** Stage R's `score_cyclic`: a uniform prior over all π(M) phases, drift-tolerant, 3 modes × 29 shifts × 10
+  alignments. Family: 7 × 2 × 870 = 12,180 decodes, bound 12,180 · e^−30 ≈ 1.1 × 10⁻⁹. Controls: stage R's
+  `controls` (positives ≥ +30, negatives < +30, sizes 729 and 3,316, rekey fresh and next).
+- **Pass** ≥ +30. **Excluded:** a (key, alignment, mode) whose 29 shifts are all ≤ −10, for a key whose controls pass.
+- **Outputs:** reference/findings/stage_ar_candidates.tsv, reference/findings/stage_ar_controls.tsv. Runner
+  tools/run_stage_ar.py, test tests/test_stage_ar.py. **Blast radius:** additive. **Rollback:** `git revert`.
+
 #### AU: the signed hex blocks of scans 01 and 02 (new primary sources, findings §40)
 
 **Declaration (2026-12-22, before the runner exists; the blocks have not been decoded or measured beyond their file
