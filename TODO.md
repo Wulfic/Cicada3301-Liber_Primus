@@ -164,6 +164,20 @@ Do not include the multiplicative chain c_i = c_{i−1} + (p_i − x)·k_i: C3 e
   declarations. **Outputs:** reference/findings/stage_aq_candidates.tsv, reference/findings/stage_aq_controls.tsv.
   Runner tools/run_stage_aq.py, test tests/test_stage_aq.py. **Blast radius:** additive. **Rollback:** `git revert`.
 
+**Declaration of family 2 (2026-12-22, before its runner exists; written while family 1 runs, so before any of its
+results).**
+- **Model.** The same 25 named streams, consumed backwards: the key starts at a section's last rune (or at LP2's last
+  rune, continuous) and runs towards its first. That equals decoding the **reversed** cipher with the key forwards.
+  Streams on the reversed runes: c, −c, d, −d, s, −s, each in modes sub and add, which covers all four sign
+  combinations of p and k, both for c itself and for the chains. Stages I, AG and AH decoded c only forwards and in 3
+  modes, so c reversed is new as well.
+- **Decode, controls, thresholds.** Family 1's, unchanged. A uniform prior over starts < min(1000, len(key)),
+  drift-tolerant. Controls per source as family 1, with the plaintext reversed before enciphering. Family: 25 × 6 × 2 × 29 ×
+  10 = 87,000 decodes, bound 87,000 · e^−30 ≈ 8.1 × 10⁻⁹. **Pass** ≥ +30. **Excluded:** all 29 shifts ≤ −10, testable
+  source.
+- **Outputs.** reference/findings/stage_aq2_candidates.tsv, reference/findings/stage_aq2_controls.tsv. Runner
+  tools/run_stage_aq2.py (it imports family 1's runner), test tests/test_stage_aq.py.
+
 #### AR: the square as a generator
 
 The square is the only recipe printed inside LP2, and it sits directly above section 11. Its 16 cells stop at F = 987
