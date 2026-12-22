@@ -56,7 +56,6 @@ had checked. Stage AJ (findings §34) has since excluded M3 and confined M4 to s
 |---|---|---|---|---|
 | AO | Scan overlay: red titles, initials, dots, cuneiform | scans on disk | 1–2 sessions | Data the master drops. Feeds AQ; sub-sections would be new unit labels for AK's test |
 | AP | Provenance, missing OutGuess output, signed messages, the ledgers' own lists | network (pre-approved) | 1 session | Items 1 and 2a done (§40: payloads are artefacts; 8 signed messages recovered). Left: item 3 for messages outside the scans, item 4 the ledgers' lists |
-| AQ | Named streams on the lag-1 difference, then consumed backwards, then φ(n)-type functions | no | 1 hour of compute each | Catalog row 11 at the one lag that is anomalous |
 
 #### AO: scan overlay
 
@@ -130,62 +129,6 @@ AO-1's summary kept in the findings).
 
 Network access is pre-approved by the owner (2026-11-13).
 
-#### AQ: named streams on the lag-1 difference
-
-Every named-key test so far decoded c itself. Catalog row 11 (an earlier cipher rune plus a stream) is open, and lag 1
-is the only lag with an anomaly.
-
-**Model.** c_i − c_{i−1} = p_i ± k_i, and the same for the sum. The "rule" then reads "the keyed value is never 0".
-
-**Families**, each its own declaration, through `detect.log_lr` on the differenced text:
-1. stage I's three streams, stage R's 25 sources, and the 22 streams of C27 and C28 (stages AG and AH tested those on
-   c itself, not on the difference). `tools/run_stage_ag.py` takes any key-value list unchanged;
-2. the same streams consumed backwards from each section's end;
-3. further arithmetic functions of the index beyond C28's six, minus whatever AP item 4 shows the ledgers ran.
-
-Do not include the multiplicative chain c_i = c_{i−1} + (p_i − x)·k_i: C3 excludes it.
-
-**Declaration of family 1 (2026-12-22, before the runner exists; no differenced decode computed).**
-- **Model.** c_i = ±c_{i−1} ± p_i ± k_i (mod 29), with k a named stream read from an unknown start. Then
-  d_i = c_i − c_{i−1} (or s_i = c_i + c_{i−1}) is an additive cipher of p under k, and the anti-doublet rule reads
-  "d_i ≠ 0", that is p_i + k_i ≢ 0. Streams scored: d, −d, s, −s, each decoded in modes sub and add, which covers
-  all four sign combinations of p and k for each chain sign.
-- **Not already excluded because:** C11 and C12 cover the ciphertext autokey and the alphabet chosen by c_{i−1} only
-  without a flat stream on top. C24 uses LP2's own ciphertext as the key at lags ≥ 11. Stages I, AG and AH decoded c,
-  not d or s.
-- **Sources (25).** Stage I's 3 (primes, solved word sums, solved plaintext values; `run_stage_i.candidate_keys`),
-  stage AG's 10 (`run_stage_ag.sources`) and stage AH's 12 (`run_stage_ah.sources`). Stage R's 25 byte sources are
-  not in this family (an hour on 16 cores, and §33 makes the payloads extraction artefacts). They may be a later
-  declared family.
-- **Alignments.** Each of the 9 sections, with d over the section's own runes (its first rune dropped), and the
-  continuous stream (d over LP2 concatenated, 12,955 values).
-- **Decode.** `fastdetect.log_lr`, drift-tolerant, with a uniform prior over starts < min(1000, len(key)), shifts
-  0–28. Family: 25 × 4 streams × 2 modes × 29 shifts × 10 alignments = 58,000 decodes, bound 58,000 · e^−30 ≈ 5.4 × 10⁻⁹.
-- **Controls per source** (stage AG's design, seed 3301). Positives: the solved plaintext enciphered by the chain
-  c_i = c_{i−1} + p_i + k_i from a random start < the prior's range. A would-be d_i = 0 is re-keyed with probability 0.81
-  (rekey fresh and next, sizes 729 and 3,316, capped at len(key) − start divided by 1.1 for the short sources: solved word sums
-  have 726 values). They are scored on d, sub, shift 0. Negatives: the same with a random key.
-  A source is testable iff every positive is ≥ +30 and every negative is < +30.
-- **Pass:** any decode ≥ +30, then audited. **Exclude:** a (source, alignment, stream, mode) whose 29 shifts all
-  decode ≤ −10, for a testable source. **Inconclusive:** otherwise (expected for section 10).
-- **Not doing:** family 2 (streams consumed backwards) and family 3 (further arithmetic functions). They get their own
-  declarations. **Outputs:** reference/findings/stage_aq_candidates.tsv, reference/findings/stage_aq_controls.tsv.
-  Runner tools/run_stage_aq.py, test tests/test_stage_aq.py. **Blast radius:** additive. **Rollback:** `git revert`.
-
-**Declaration of family 2 (2026-12-22, before its runner exists; written while family 1 runs, so before any of its
-results).**
-- **Model.** The same 25 named streams, consumed backwards: the key starts at a section's last rune (or at LP2's last
-  rune, continuous) and runs towards its first. That equals decoding the **reversed** cipher with the key forwards.
-  Streams on the reversed runes: c, −c, d, −d, s, −s, each in modes sub and add, which covers all four sign
-  combinations of p and k, both for c itself and for the chains. Stages I, AG and AH decoded c only forwards and in 3
-  modes, so c reversed is new as well.
-- **Decode, controls, thresholds.** Family 1's, unchanged. A uniform prior over starts < min(1000, len(key)),
-  drift-tolerant. Controls per source as family 1, with the plaintext reversed before enciphering. Family: 25 × 6 × 2 × 29 ×
-  10 = 87,000 decodes, bound 87,000 · e^−30 ≈ 8.1 × 10⁻⁹. **Pass** ≥ +30. **Excluded:** all 29 shifts ≤ −10, testable
-  source.
-- **Outputs.** reference/findings/stage_aq2_candidates.tsv, reference/findings/stage_aq2_controls.tsv. Runner
-  tools/run_stage_aq2.py (it imports family 1's runner), test tests/test_stage_aq.py.
-
 **Considered and dropped.**
 
 | Idea | Why it is out |
@@ -216,6 +159,8 @@ the power of `detect.log_lr` per rune. Worth doing before AQ and AR.
 
 | Date | Stage | Result | Commits |
 |---|---|---|---|
+| 2026-12-22 | **AQ 2** streams consumed backwards | Declared first (`e26be0b`), before any family-1 result; runner `50bde8e`. 87,000 decodes on the reversed runes (c, −c, d, −d, s, −s × sub, add). **No pass** (best testable −46.2) → **C34**, findings §45. Family 3 (more arithmetic functions) not declared: AH and the ledgers cover the obvious ones | `e26be0b` `50bde8e` + this |
+| 2026-12-22 | **AQ 1** streams on the difference and sum | Declared first (`97bd3f3`); runner `db78a85`. 58,000 decodes (25 sources × d, −d, s, −s × sub, add). Word sums untestable. **No pass** (best testable −52.45) → **C33**, findings §44 | `97bd3f3` `db78a85` `92d9243` |
 | 2026-12-22 | **AR** the square as a generator | Declared first (`b86218d`), drift tolerance only (C23 covers in step); runner before the run (`6fa4a4a`). 14 keys, 12,180 decodes. **No pass** (best real −53.7); 378 / 378 testable cells excluded → **C32**, findings §43 | `b86218d` `6fa4a4a` `e48ab1e` + this |
 | 2026-12-22 | **AO-1 / AO-1b** red census | Declared first (`33efa7e`, `ed1c906`). AO-1 void (margin vines); AO-1b maps 37 / 75 pages, 4 / 4 mapped LP2 section starts red, below the declared 7: **void** for the unit question. Measurement: unmarked red initials and a red passage at scans 20, 70, 71 → findings §42. Left in AO: pages that do not map; dots, cuneiform, drawings | `33efa7e` `ed1c906` + this |
 | 2026-12-22 | **AU** signed hex blocks of scans 01, 02 | Declared first (`50e67f3`); runner before the run (`a2d5a34`). Structure (D 254 / 250), depth with 00 (D 248–253), grid running key (min D 140), 3,480 LP2 decodes (best real −61.3): **nothing passes** → findings §41 | `50e67f3` `a2d5a34` + this |

@@ -4,7 +4,7 @@
 and what to do next. Every claim on it is backed by a test or a linked document. If something here
 disagrees with the tests, the tests win, and this page needs fixing.
 
-**Last updated:** 2026-12-22 · **Tests:** 360, all green · **Check it yourself:** `python -m unittest discover -s tests -t . -v`
+**Last updated:** 2026-12-22 · **Tests:** 378, all green · **Check it yourself:** `python -m unittest discover -s tests -t . -v`
 
 ---
 
@@ -14,7 +14,7 @@ disagrees with the tests, the tests win, and this page needs fixing.
 match their scans, so most older "discoveries" were artifacts (see §4.3). Now one canonical transcription
 (`data/canonical/`) is read by one tested loader (`tools/lpcore`), and every solved section decrypts from it exactly.
 
-The unsolved LP2 cipher is pinned down by thirty-three constraints (§3.2, C1–C33; each with its test in the
+The unsolved LP2 cipher is pinned down by thirty-four constraints (§3.2, C1–C34; each with its test in the
 [findings §0 register](reference/findings/lp2_logic_findings_2026-09-29.md#0-constraint-register)). In short: an additive
 stream over mod 29, plus an anti-doublet re-keying rule that leaks about 19 % of the time.
 - **The key stream** is near-flat mod 29 and aperiodic. Its values come from an alphabet of at least ~30 symbols,
@@ -127,6 +127,8 @@ Stage AR (findings §43) runs the square's own recipe (Fibonacci-indexed primes,
 drift-tolerant key: nothing passes (best real −53.7) (C32).
 Stage AQ family 1 (findings §44) decodes the lag-1 difference and sum, the chain-cipher reading of the doublet rule, with
 the 25 named streams of stages I, AG and AH: nothing passes (best testable −52.45) (C33).
+Family 2 (findings §45) reads the same streams backwards, on c in all four signs and as chains: nothing passes
+(best testable −46.2) (C34).
 
 **Next actions, in order** (all low prior; detail in [findings §6–§32](reference/findings/lp2_logic_findings_2026-09-29.md)):
 
@@ -135,8 +137,9 @@ the 25 named streams of stages I, AG and AH: nothing passes (best testable −52
    new 2-D reading, or a new byte source, each declared as its own hypothesis.
 2. **More named sources** only with a new primary source or an exact generator definition. On disk, every Cicada
    number and byte source is exhausted (§16, §21, §23), and so are base-29 constants (§31, C27) and recurrences mod 29
-   (§38, C31). The OutGuess payloads are artefacts (§40). The new primary sources from §40 are scan 01's and 02's
-   signed hex blocks and scan 03's rune line (once its transcription is confirmed). Each would be a declared family.
+   (§38, C31), the square's recipe (§43, C32) and every stage I/AG/AH stream as a chain or read backwards (§44–§45,
+   C33–C34). The OutGuess payloads are artefacts (§40); the new signed hex blocks are no key (§41); scan 03's rune line
+   is the solved 2014 onion pointer.
    `tools/run_stage_ag.py` takes any key-value list unchanged (starts < 1000, drift-tolerant, 870 decodes per
    source).
 3. **Reused key stretches shorter than ~3,000 runes** (straight alphabets, C23) and **under mixed alphabets** (any length).
@@ -150,8 +153,11 @@ the 25 named streams of stages I, AG and AH: nothing passes (best testable −52
 6. **C22's line deviation** (z = 2.98, below the null maximum, about 1 % of a restart's effect). Leave it unless a
    declared localisation test (by page or by line gap) is cheap. As it stands it is noise.
 
-**Backlog (2026-11-13, updated 2026-12-22).** Stages AI–AN, AS and AP item 2a are done. AQ family 1 is running, and
-AO, AP items 3–4, AR and AT remain, in [`TODO.md`](TODO.md) under "Active".
+**Backlog (2026-11-13, closed 2026-12-22).** Stages AI–AU are done or dropped (AT: covered by Dukotah's ledger). What
+is left of AO (pages that do not map, dots, cuneiform) and AP item 3 (signed messages outside the scans) is in
+[`TODO.md`](TODO.md). New leads from this session: Leo's mod-28 chain model (s_i ∈ 1–28 under a bijection) has never
+been run drift-tolerant; and the red initials and passage AO found inside sections 8 and 15 (findings §42) are unit
+boundaries no restart test has used.
 
 **Before you start anything:** read §4 (ruled out) and §6 (rules of evidence). Plans go in [`TODO.md`](TODO.md).
 
@@ -277,6 +283,8 @@ The evidence is in findings §2 (C1–C7), §7 (C8), §8 (C9), §9 (C10–C11), 
   drift-tolerant (findings §43).
 - **No named-stream chain (C33):** c_i = ±c_{i−1} ± p_i ± k_i with any stage I, AG or AH stream, drift-tolerant
   (findings §44).
+- **Not those streams backwards (C34):** the stage I, AG and AH streams consumed from a section's end, on c (±c ± k)
+  or as a chain, drift-tolerant (findings §45).
 - **No fixed letter (C30):** no plaintext letter x maps to one cipher rune y under c = a_i·(p − x) + y with any multiplier
   stream, for 28 of 29 letters (not ᛗ) in the continuous stream (findings §36).
 
@@ -450,6 +458,7 @@ The ordered list is in §1. These questions are also open and cheap to state:
 
 | Date | What happened | Commits |
 |---|---|---|
+| 2026-12-22 | **The streams consumed backwards** (TODO AQ family 2): reversed runes × c, −c, d, −d, s, −s × sub, add, 87,000 drift-tolerant decodes. Controls ≥ +162.8 / ≤ −3.5. **No pass** (best testable −46.2); 2,592 / 3,000 cells excluded. **C34** | `e26be0b` `50bde8e` + this commit |
 | 2026-12-22 | **Chain ciphers on Δc and the sum** (TODO AQ family 1): 25 named streams × d, −d, s, −s × sub, add × 29 shifts × 10 alignments = 58,000 drift-tolerant decodes. Controls ≥ +173.8 / ≤ −2.4 (word sums untestable). **No pass** (best testable −52.45); 1,728 / 2,000 cells excluded. **C33** | `97bd3f3` `db78a85` + this commit |
 | 2026-12-22 | **The square as a generator** (TODO AR): 14 keys (7 moduli × 2 forms), stage R's phase-free decode, 12,180 decodes. Controls ≥ +188.7 / ≤ −59.3. **No pass** (best real −53.7); 378 / 378 testable cells excluded. **C32** | `b86218d` `6fa4a4a` `e48ab1e` + this commit |
 | 2026-12-22 | **Red census of the scans** (TODO AO-1, AO-1b): machine red detection in Docker. AO-1 void (margin vines broke line detection); AO-1b maps 37 / 75 pages but only 4 LP2 section starts (needs 7): **void** for the unit question. Measurement: red initials and a red passage inside sections 8 and 15 (scans 20, 70, 71) that the master does not mark | `33efa7e` `ed1c906` + this commit |

@@ -45,6 +45,7 @@ One row per constraint, with the test that pins it. **This is the index. The sec
 | C31 | The key of no section is a linear recurrence mod 29 of order ≤ 3 (k_i = Σ a_j·k_{i−j}, a_m ≠ 0: LFSRs, Fibonacci/Lucas, tribonacci, progressive, affine generators), additive or Beaufort, from any register, with ≤ ~4 % free values (re-keys, glitches, slips) | 0 of 390,208 runs fire (highest +11.6 vs +30); 48,775 of 48,776 (taps, mode) excluded in all 8 sections; controls 719 / 720 fire, 480 / 480 negatives excluded | `test_recorded_verdicts`, `test_rows_recompute_from_the_corpus` | 38 |
 | C32 | The scan-32 square's recipe as a stream, ±(3301 − p((F_n mod M) + 1)) mod 29 for M ∈ {29, 60, 256, 761, 1033, 1729, 3301}, is not the key from any phase, any mode and shift, per section or continuous, drift-tolerant (in step: C23) | best real decode −53.7 vs pass +30; 378 of 378 testable cells ≤ −10 | `test_family_is_complete_and_fails` | 43 |
 | C33 | No chain cipher c_i = ±c_{i−1} ± p_i ± k_i keyed by a stage I, AG or AH stream (the primes, the solved text's values, base-29 constants, concatenated primes, integers or φ(p), totient-type functions): the difference or sum is not that stream's additive cipher, from any start < 1000, any shift, per section or continuous, drift-tolerant | best testable real decode −52.45 vs pass +30; 1,728 of 2,000 cells ≤ −10 (the rest: word sums untestable, section 10) | `test_family_1` | 44 |
+| C34 | The stage I, AG and AH streams consumed backwards from a section's (or LP2's) end are not the key, on c in all four signs (p = ±c ± k) or as a chain on the difference or sum, from any start < 1000, any shift, drift-tolerant | best testable real decode −46.2 vs pass +30; 2,592 of 3,000 cells ≤ −10 (the rest: word sums untestable, section 10) | `test_family_2` | 45 |
 
 **The leak** (how the 86 survivors are spread, §7):
 
@@ -1938,3 +1939,25 @@ sign, under drift.
 and on the mod-28 chain increments, in fixed sync, from offsets 0–199. Dukotah ran Δ ≠ 0 "collision-inversion"
 decodes. This stage adds drift tolerance, starts < 1000, the base-29 constants and arithmetic functions, and the sum s.
 Leo's mod-28 increment model (s_i ∈ 1–28 under 14 bijections) is not covered here.
+
+## 45. The same streams consumed backwards are not the key either (2026-12-22, TODO stage AQ family 2)
+
+Declared in `TODO.md` (`e26be0b`) before its runner existed (`50bde8e`) and before any family-1 result. Run:
+`python -m tools.run_stage_aq2` (about 2 hours on 14 workers). Rows are in
+[`stage_aq2_candidates.tsv`](stage_aq2_candidates.tsv) and [`stage_aq2_controls.tsv`](stage_aq2_controls.tsv). Tests:
+`tests/test_stage_aq.py`.
+
+**Model.** The key starts at a section's last rune (or LP2's) and runs backwards. That equals decoding the reversed
+runes forwards. Streams c, −c, d, −d, s, −s, each in modes sub and add, cover the plain additive cipher and the chain in
+every sign. Stages I, AG and AH decoded c only forwards, and only in 3 of the 4 signs. The family is 25 sources × 6 × 2 ×
+29 × 10 = 87,000 drift-tolerant decodes.
+
+**Controls.** Plain and chain positives are built on the reversed plaintext and reversed back. Testable sources score
+≥ +162.8, and all negatives are ≤ −3.5. Solved word sums is untestable, as in family 1.
+
+**Result: nothing passes.** The best decode is +2.07, on section 10's 9 runes. The best testable decode on a real
+section is −46.2. 2,592 of 3,000 cells are excluded, and the other 408 are word sums' 120 and section 10's 288.
+
+**Reading.** None of the 24 testable named streams keys LP2 read backwards, either as a plain additive or Beaufort
+cipher (in all four signs) or as a chain. With §44, stages I, AG and AH's sources are closed forwards and backwards,
+on c, on the difference and on the sum.

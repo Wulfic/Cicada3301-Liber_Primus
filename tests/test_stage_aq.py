@@ -75,8 +75,20 @@ class TestRecorded(unittest.TestCase):
         if not aq2.CANDIDATES_PATH.exists():
             self.skipTest("family 2 not written yet")
         rows = read(aq2.CANDIDATES_PATH)
+        ctl = read(aq2.CONTROLS_PATH)
         self.assertEqual(len(rows), 87_000)
         self.assertLess(max(float(r["log_lr"]) for r in rows), 30.0)
+        failing = {r["source"] for r in ctl if float(r["positive"]) < 30 or float(r["negative"]) >= 30}
+        self.assertEqual(failing, {"I:K-C word sums"})
+        cells: dict[tuple, float] = {}
+        for r in rows:
+            k = (r["source"], r["alignment"], r["stream"], r["mode"])
+            cells[k] = max(cells.get(k, -1e9), float(r["log_lr"]))
+        open_cells = [k for k, v in cells.items() if k[0] in failing or v > aq.EXCLUDE]
+        self.assertEqual(len(open_cells), 408)
+        self.assertTrue(all(k[0] in failing or k[1] == "10" for k in open_cells))
+        self.assertAlmostEqual(max(v for k, v in cells.items() if k[0] not in failing and k[1] != "10"), -46.2,
+                               places=1)
 
 
 if __name__ == "__main__":

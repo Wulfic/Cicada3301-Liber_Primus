@@ -1,0 +1,201 @@
+source	kind	size	rekey	start	positive	negative
+I:K-A primes	plain	729	fresh	218	219.16	-75.36
+I:K-A primes	plain	729	next	167	202.26	-80.24
+I:K-A primes	plain	3316	fresh	568	1091.47	-384.18
+I:K-A primes	plain	3316	next	301	979.01	-369.43
+I:K-A primes	chain	729	fresh	313	236.79	-75.54
+I:K-A primes	chain	729	next	40	174.77	-75.08
+I:K-A primes	chain	3316	fresh	377	1094.00	-384.57
+I:K-A primes	chain	3316	next	753	974.89	-400.88
+I:K-C word sums	plain	591	fresh	75	176.70	-3.88
+I:K-C word sums	plain	264	next	435	61.22	-3.90
+I:K-C word sums	plain	270	fresh	428	75.09	-4.10
+I:K-C word sums	plain	637	next	25	187.01	-4.65
+I:K-C word sums	chain	87	fresh	630	14.19	-3.49
+I:K-C word sums	chain	397	next	289	102.40	-4.95
+I:K-C word sums	chain	57	fresh	663	10.88	-3.89
+I:K-C word sums	chain	428	next	255	105.50	-4.63
+I:K-D plaintext values	plain	729	fresh	216	228.78	-81.22
+I:K-D plaintext values	plain	729	next	92	208.36	-80.59
+I:K-D plaintext values	plain	2420	fresh	238	792.45	-217.64
+I:K-D plaintext values	plain	2436	next	221	695.96	-266.92
+I:K-D plaintext values	chain	729	fresh	130	220.34	-71.86
+I:K-D plaintext values	chain	729	next	481	201.36	-70.93
+I:K-D plaintext values	chain	2241	fresh	435	757.09	-233.58
+I:K-D plaintext values	chain	2541	next	105	782.59	-214.32
+AG:pi	plain	729	fresh	625	238.72	-79.45
+AG:pi	plain	729	next	115	194.14	-79.43
+AG:pi	plain	3316	fresh	597	1103.96	-385.77
+AG:pi	plain	3316	next	809	976.11	-389.42
+AG:pi	chain	729	fresh	478	229.64	-79.65
+AG:pi	chain	729	next	975	210.97	-63.96
+AG:pi	chain	3316	fresh	533	1084.45	-396.63
+AG:pi	chain	3316	next	714	957.77	-395.67
+AG:e	plain	729	fresh	892	224.74	-71.10
+AG:e	plain	729	next	265	210.58	-83.96
+AG:e	plain	3316	fresh	579	1129.73	-392.51
+AG:e	plain	3316	next	129	999.53	-380.69
+AG:e	chain	729	fresh	478	234.62	-81.11
+AG:e	chain	729	next	818	206.90	-68.60
+AG:e	chain	3316	fresh	917	1110.88	-396.40
+AG:e	chain	3316	next	446	967.34	-397.51
+AG:phi	plain	729	fresh	4	221.75	-80.17
+AG:phi	plain	729	next	730	195.46	-71.62
+AG:phi	plain	3316	fresh	122	1100.88	-378.29
+AG:phi	plain	3316	next	554	1026.01	-381.36
+AG:phi	chain	729	fresh	986	225.95	-74.99
+AG:phi	chain	729	next	581	198.25	-82.40
+AG:phi	chain	3316	fresh	457	1109.01	-409.72
+AG:phi	chain	3316	next	129	1011.67	-395.04
+AG:sqrt2	plain	729	fresh	367	232.58	-72.20
+AG:sqrt2	plain	729	next	464	188.79	-78.89
+AG:sqrt2	plain	3316	fresh	663	1075.23	-389.66
+AG:sqrt2	plain	3316	next	183	958.38	-386.45
+AG:sqrt2	chain	729	fresh	893	221.16	-75.30
+AG:sqrt2	chain	729	next	198	199.88	-76.13
+AG:sqrt2	chain	3316	fresh	805	1084.37	-385.48
+AG:sqrt2	chain	3316	next	27	947.88	-403.59
+AG:sqrt3	plain	729	fresh	539	232.50	-78.82
+AG:sqrt3	plain	729	next	74	214.92	-75.14
+AG:sqrt3	plain	3316	fresh	460	1122.83	-373.74
+AG:sqrt3	plain	3316	next	54	993.97	-392.19
+AG:sqrt3	chain	729	fresh	145	229.61	-77.01
+AG:sqrt3	chain	729	next	714	162.75	-77.29
+AG:sqrt3	chain	3316	fresh	487	1095.75	-405.32
+AG:sqrt3	chain	3316	next	268	939.45	-388.11
+AG:ln2	plain	729	fresh	609	229.77	-85.86
+AG:ln2	plain	729	next	131	202.08	-77.08
+AG:ln2	plain	3316	fresh	908	1095.88	-370.38
+AG:ln2	plain	3316	next	368	987.24	-406.09
+AG:ln2	chain	729	fresh	447	236.62	-78.89
+AG:ln2	chain	729	next	825	183.54	-72.59
+AG:ln2	chain	3316	fresh	140	1118.36	-386.01
+AG:ln2	chain	3316	next	723	978.34	-395.90
+AG:sqrt3301	plain	729	fresh	988	232.17	-80.59
+AG:sqrt3301	plain	729	next	369	192.79	-83.69
+AG:sqrt3301	plain	3316	fresh	980	1101.79	-383.61
+AG:sqrt3301	plain	3316	next	387	959.75	-381.09
+AG:sqrt3301	chain	729	fresh	877	220.64	-78.09
+AG:sqrt3301	chain	729	next	898	198.48	-81.51
+AG:sqrt3301	chain	3316	fresh	568	1129.94	-395.45
+AG:sqrt3301	chain	3316	next	403	979.86	-392.20
+AG:copeland-erdos	plain	729	fresh	543	223.87	-87.57
+AG:copeland-erdos	plain	729	next	938	199.26	-80.18
+AG:copeland-erdos	plain	3316	fresh	655	1095.84	-398.49
+AG:copeland-erdos	plain	3316	next	761	983.70	-393.65
+AG:copeland-erdos	chain	729	fresh	54	228.44	-80.81
+AG:copeland-erdos	chain	729	next	852	193.89	-81.47
+AG:copeland-erdos	chain	3316	fresh	753	1098.87	-421.92
+AG:copeland-erdos	chain	3316	next	600	985.25	-410.31
+AG:champernowne	plain	729	fresh	161	222.90	-83.58
+AG:champernowne	plain	729	next	556	179.84	-71.54
+AG:champernowne	plain	3316	fresh	227	1121.73	-385.66
+AG:champernowne	plain	3316	next	358	985.71	-380.41
+AG:champernowne	chain	729	fresh	263	217.19	-81.01
+AG:champernowne	chain	729	next	916	192.10	-78.82
+AG:champernowne	chain	3316	fresh	715	1134.11	-396.35
+AG:champernowne	chain	3316	next	727	1007.20	-395.17
+AG:prime-totients	plain	729	fresh	828	221.27	-81.49
+AG:prime-totients	plain	729	next	916	188.60	-71.57
+AG:prime-totients	plain	3316	fresh	398	1103.29	-388.40
+AG:prime-totients	plain	3316	next	919	1010.23	-385.34
+AG:prime-totients	chain	729	fresh	291	235.81	-79.11
+AG:prime-totients	chain	729	next	670	189.37	-80.23
+AG:prime-totients	chain	3316	fresh	675	1129.01	-392.92
+AG:prime-totients	chain	3316	next	340	1003.20	-378.39
+AH:totient raw	plain	729	fresh	797	220.93	-71.71
+AH:totient raw	plain	729	next	198	189.69	-79.10
+AH:totient raw	plain	3316	fresh	132	1085.41	-383.82
+AH:totient raw	plain	3316	next	17	999.85	-393.04
+AH:totient raw	chain	729	fresh	349	228.76	-78.36
+AH:totient raw	chain	729	next	47	197.02	-75.17
+AH:totient raw	chain	3316	fresh	765	1122.47	-406.11
+AH:totient raw	chain	3316	next	322	939.39	-402.15
+AH:totient chain	plain	729	fresh	834	224.92	-76.27
+AH:totient chain	plain	729	next	822	212.86	-73.94
+AH:totient chain	plain	3316	fresh	375	1108.90	-397.24
+AH:totient chain	plain	3316	next	157	964.77	-362.71
+AH:totient chain	chain	729	fresh	661	219.72	-76.78
+AH:totient chain	chain	729	next	724	203.63	-76.08
+AH:totient chain	chain	3316	fresh	511	1105.37	-392.55
+AH:totient chain	chain	3316	next	67	943.01	-384.08
+AH:sigma raw	plain	729	fresh	928	220.54	-82.44
+AH:sigma raw	plain	729	next	486	200.40	-80.94
+AH:sigma raw	plain	3316	fresh	583	1108.26	-393.57
+AH:sigma raw	plain	3316	next	95	971.46	-391.81
+AH:sigma raw	chain	729	fresh	385	221.01	-80.21
+AH:sigma raw	chain	729	next	360	193.70	-81.45
+AH:sigma raw	chain	3316	fresh	40	1077.78	-406.62
+AH:sigma raw	chain	3316	next	495	970.36	-388.75
+AH:sigma chain	plain	729	fresh	48	235.08	-68.87
+AH:sigma chain	plain	729	next	373	179.34	-62.16
+AH:sigma chain	plain	3316	fresh	633	1100.88	-394.39
+AH:sigma chain	plain	3316	next	717	1011.27	-389.61
+AH:sigma chain	chain	729	fresh	209	231.16	-72.39
+AH:sigma chain	chain	729	next	948	193.81	-74.91
+AH:sigma chain	chain	3316	fresh	979	1102.77	-401.28
+AH:sigma chain	chain	3316	next	185	949.34	-367.26
+AH:totient-sum raw	plain	729	fresh	975	229.51	-82.18
+AH:totient-sum raw	plain	729	next	248	200.33	-82.95
+AH:totient-sum raw	plain	3316	fresh	792	1084.03	-395.28
+AH:totient-sum raw	plain	3316	next	591	975.13	-382.12
+AH:totient-sum raw	chain	729	fresh	727	220.19	-81.79
+AH:totient-sum raw	chain	729	next	724	202.20	-74.08
+AH:totient-sum raw	chain	3316	fresh	348	1115.22	-384.14
+AH:totient-sum raw	chain	3316	next	416	967.37	-400.95
+AH:totient-sum chain	plain	729	fresh	117	230.21	-68.23
+AH:totient-sum chain	plain	729	next	951	212.51	-84.34
+AH:totient-sum chain	plain	3316	fresh	337	1118.64	-385.01
+AH:totient-sum chain	plain	3316	next	9	1006.31	-379.72
+AH:totient-sum chain	chain	729	fresh	269	235.00	-72.46
+AH:totient-sum chain	chain	729	next	51	197.51	-85.36
+AH:totient-sum chain	chain	3316	fresh	922	1110.35	-404.41
+AH:totient-sum chain	chain	3316	next	97	961.24	-378.58
+AH:prime-gaps raw	plain	729	fresh	400	221.24	-84.24
+AH:prime-gaps raw	plain	729	next	868	210.11	-75.62
+AH:prime-gaps raw	plain	3316	fresh	765	1106.45	-387.65
+AH:prime-gaps raw	plain	3316	next	496	1012.50	-397.51
+AH:prime-gaps raw	chain	729	fresh	764	238.58	-72.62
+AH:prime-gaps raw	chain	729	next	77	230.32	-85.13
+AH:prime-gaps raw	chain	3316	fresh	846	1157.90	-405.43
+AH:prime-gaps raw	chain	3316	next	350	1034.54	-393.92
+AH:prime-gaps chain	plain	729	fresh	751	223.94	-62.62
+AH:prime-gaps chain	plain	729	next	463	193.87	-77.90
+AH:prime-gaps chain	plain	3316	fresh	720	1133.04	-390.01
+AH:prime-gaps chain	plain	3316	next	535	965.27	-387.29
+AH:prime-gaps chain	chain	729	fresh	669	227.69	-72.79
+AH:prime-gaps chain	chain	729	next	781	214.40	-82.30
+AH:prime-gaps chain	chain	3316	fresh	788	1092.63	-399.19
+AH:prime-gaps chain	chain	3316	next	628	1009.48	-405.09
+AH:totient-of-totient raw	plain	729	fresh	878	222.24	-81.39
+AH:totient-of-totient raw	plain	729	next	918	214.63	-74.72
+AH:totient-of-totient raw	plain	3316	fresh	431	1118.13	-384.68
+AH:totient-of-totient raw	plain	3316	next	440	1005.73	-387.74
+AH:totient-of-totient raw	chain	729	fresh	510	238.62	-74.64
+AH:totient-of-totient raw	chain	729	next	610	214.43	-80.01
+AH:totient-of-totient raw	chain	3316	fresh	455	1132.56	-398.74
+AH:totient-of-totient raw	chain	3316	next	886	1003.00	-387.51
+AH:totient-of-totient chain	plain	729	fresh	608	234.51	-77.71
+AH:totient-of-totient chain	plain	729	next	845	207.10	-81.85
+AH:totient-of-totient chain	plain	3316	fresh	487	1120.43	-394.02
+AH:totient-of-totient chain	plain	3316	next	51	1016.38	-375.41
+AH:totient-of-totient chain	chain	729	fresh	82	231.53	-77.43
+AH:totient-of-totient chain	chain	729	next	197	205.24	-78.59
+AH:totient-of-totient chain	chain	3316	fresh	538	1116.54	-405.89
+AH:totient-of-totient chain	chain	3316	next	174	973.67	-405.20
+AH:n-times-totient raw	plain	729	fresh	3	231.08	-76.31
+AH:n-times-totient raw	plain	729	next	782	195.57	-78.94
+AH:n-times-totient raw	plain	3316	fresh	926	1095.29	-398.40
+AH:n-times-totient raw	plain	3316	next	492	1006.05	-400.52
+AH:n-times-totient raw	chain	729	fresh	501	231.43	-85.55
+AH:n-times-totient raw	chain	729	next	766	191.30	-83.61
+AH:n-times-totient raw	chain	3316	fresh	707	1112.92	-386.19
+AH:n-times-totient raw	chain	3316	next	295	982.28	-388.02
+AH:n-times-totient chain	plain	729	fresh	779	229.83	-70.33
+AH:n-times-totient chain	plain	729	next	897	191.03	-71.75
+AH:n-times-totient chain	plain	3316	fresh	228	1098.09	-386.27
+AH:n-times-totient chain	plain	3316	next	741	990.71	-400.24
+AH:n-times-totient chain	chain	729	fresh	214	231.49	-78.61
+AH:n-times-totient chain	chain	729	next	251	193.30	-84.00
+AH:n-times-totient chain	chain	3316	fresh	625	1105.94	-380.88
+AH:n-times-totient chain	chain	3316	next	204	959.12	-396.55
