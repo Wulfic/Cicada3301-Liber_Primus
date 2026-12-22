@@ -96,6 +96,15 @@ dot and cuneiform numbers as named values for AQ; a check on M5 (do the marks li
   (one row per scan: detected lines, master lines, mapped). Runner tools/run_stage_ao.py, test tests/test_stage_ao.py.
   **Not doing:** dots, cuneiform and drawings (by eye, a later item). **Rollback:** `git revert`.
 
+**AO-1 result: void** by its own check. Only 12 of 75 pages mapped, and none held an LP2 section start. Cause, seen on
+scan 23: decorative vines in both margins make nearly every row "dark" over the full width. No LP2 statistic was involved.
+
+**Declaration of AO-1b (2026-12-22, after AO-1's void and before any re-measurement).** It is the same as AO-1 except
+for the line detector. Dark rows are counted only in the central band x ∈ [0.25·W, 0.75·W] (the text block on scans 23
+and 40; the vines lie outside it), and a row is on iff ≥ 2 % of the band is dark. Gap and height rules are unchanged.
+Same check (≥ 7 mapped LP2 section starts with red, else void), same measurement, same outputs (overwritten, with
+AO-1's summary kept in the findings).
+
 #### AP: primary sources
 
 1. ~~`data/outguess/` has no README.~~ **Done 2026-12-22** (`data/outguess/README.md`, findings §40).

@@ -1,8 +1,8 @@
-"""Stage AO-1: the automated red census of the 75 scans (TODO.md, declared 2026-12-22 in 33efa7e before any pixel was
+"""Stage AO-1b: the automated red census of the 75 scans (TODO.md, declared 2026-12-22 in 33efa7e before any pixel was
 measured).
 
 Red pixel: R ≥ 150 and R − max(G, B) ≥ 80; pooled to 4 × 4 blocks, 8-connected components of ≥ 10 blocks kept.
-Text lines: dark pixels (grey < 100, not red), row runs with ≥ 0.5 % of the width dark, gaps < 10 px merged, runs ≥ 20 px
+Text lines (AO-1b): dark pixels (grey < 100, not red) in the band x ∈ [0.25 W, 0.75 W], rows with ≥ 2 % of the band dark, gaps < 10 px merged, runs ≥ 20 px
 kept. A page is mapped iff its detected line count equals the master's rune-bearing line count.
 
     python -m tools.run_stage_ao run DIR       Docker: measure every scan into DIR/ao.json, then write the TSVs
@@ -24,7 +24,8 @@ log = logging.getLogger("stage_ao")
 
 RED_MIN, RED_MARGIN = 150, 80
 POOL, MIN_BLOCKS = 4, 10
-DARK, ROW_SHARE, GAP, MIN_HEIGHT = 100, 0.005, 10, 20
+DARK, ROW_SHARE, GAP, MIN_HEIGHT = 100, 0.02, 10, 20
+BAND = (0.25, 0.75)              # AO-1b: rows measured in the central text band only
 IMAGE = "debian:stable"
 PACKAGES = "python3-numpy python3-scipy python3-pil"
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -70,8 +71,9 @@ def measure_image(path: Path) -> dict:
         colour = rgb[y0:y1, x0:x1][mask].mean(axis=0).round().astype(int).tolist() if mask.any() else [0, 0, 0]
         comps.append({"x0": x0, "y0": y0, "x1": x1, "y1": y1, "blocks": blocks, "pixels": int(mask.sum()),
                       "rgb": colour})
+    x0, x1 = int(BAND[0] * w), int(BAND[1] * w)
     return {"width": w, "height": h, "red_pixels": int(red.sum()), "components": comps,
-            "lines": text_lines(dark.sum(axis=1).tolist(), w)}
+            "lines": text_lines(dark[:, x0:x1].sum(axis=1).tolist(), x1 - x0)}
 
 
 def measure(pages: Path, out: Path) -> int:
