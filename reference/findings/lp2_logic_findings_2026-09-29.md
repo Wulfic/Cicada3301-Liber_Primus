@@ -44,6 +44,7 @@ One row per constraint, with the test that pins it. **This is the index. The sec
 | C30 | No plaintext letter passes through to one cipher rune: c = a_i·(p − x) + y with any multiplier stream a_i ∈ 1–28 and fixed (x, y), for 28 of 29 letters x (not ᛗ) and every y, in the continuous stream; per section 99 % of testable pairs (multiplicative and affine Vigenère with a fixed part) | best Λ +3.66 vs +30; 7,093 of 7,569 excluded at ≤ −10, continuous best −110.5; negatives ≤ +3.61 | `test_recorded_verdicts`, `test_continuous_lambdas_recompute_from_the_corpus` | 36 |
 | C31 | The key of no section is a linear recurrence mod 29 of order ≤ 3 (k_i = Σ a_j·k_{i−j}, a_m ≠ 0: LFSRs, Fibonacci/Lucas, tribonacci, progressive, affine generators), additive or Beaufort, from any register, with ≤ ~4 % free values (re-keys, glitches, slips) | 0 of 390,208 runs fire (highest +11.6 vs +30); 48,775 of 48,776 (taps, mode) excluded in all 8 sections; controls 719 / 720 fire, 480 / 480 negatives excluded | `test_recorded_verdicts`, `test_rows_recompute_from_the_corpus` | 38 |
 | C32 | The scan-32 square's recipe as a stream, ±(3301 − p((F_n mod M) + 1)) mod 29 for M ∈ {29, 60, 256, 761, 1033, 1729, 3301}, is not the key from any phase, any mode and shift, per section or continuous, drift-tolerant (in step: C23) | best real decode −53.7 vs pass +30; 378 of 378 testable cells ≤ −10 | `test_family_is_complete_and_fails` | 43 |
+| C33 | No chain cipher c_i = ±c_{i−1} ± p_i ± k_i keyed by a stage I, AG or AH stream (the primes, the solved text's values, base-29 constants, concatenated primes, integers or φ(p), totient-type functions): the difference or sum is not that stream's additive cipher, from any start < 1000, any shift, per section or continuous, drift-tolerant | best testable real decode −52.45 vs pass +30; 1,728 of 2,000 cells ≤ −10 (the rest: word sums untestable, section 10) | `test_family_1` | 44 |
 
 **The leak** (how the 86 survivors are spread, §7):
 
@@ -1910,3 +1911,30 @@ modes × 29 shifts × 10 alignments, for 12,180 decodes.
 **Reading.** The square's own recipe, read as a key generator mod any of seven Cicada moduli, is not LP2's key under
 drift either. With C23 in step, the recipe is closed for these moduli. Other moduli, and generators that index the
 primes differently, are not covered.
+
+## 44. Named streams on the lag-1 difference and sum are not the key (2026-12-22, TODO stage AQ family 1)
+
+Declared in `TODO.md` (`97bd3f3`) before the runner existed (`db78a85`). Run: `python -m tools.run_stage_aq` (about 2
+hours on 12 workers). Rows are in [`stage_aq_candidates.tsv`](stage_aq_candidates.tsv) and
+[`stage_aq_controls.tsv`](stage_aq_controls.tsv). Tests: `tests/test_stage_aq.py`.
+
+**Model.** c_i = ±c_{i−1} ± p_i ± k_i, a chain cipher with a named stream. The difference d = c_i − c_{i−1} (or the sum
+s = c_i + c_{i−1}) is then an additive cipher of p, and the anti-doublet rule reads "d ≠ 0". The 25 sources are stage I's
+3, AG's 10 and AH's 12. Streams d, −d, s and −s, each decoded in modes sub and add, cover every sign. Decoding is
+drift-tolerant, with a uniform prior over starts < min(1000, len(key)), 29 shifts and 10 alignments: 58,000 decodes.
+
+**Controls.** The chain enciphers the solved text with a re-key at d = 0. Every testable source has positives ≥ +173.8,
+and all negatives are ≤ −2.4. Solved word sums (726 values) is **untestable**: its key is too short for its random
+starts.
+
+**Result: nothing passes.** The best decode anywhere is +2.40, from the untestable word-sums source. The best testable
+decode on a real section is −52.45. 1,728 of 2,000 cells are excluded. The other 272 are word sums' 80 cells and
+section 10's 192.
+
+**Reading.** No named stream of stages I, AG or AH keys LP2 as a chain cipher on the difference or the sum, in any
+sign, under drift.
+
+**Prior community coverage** ([ledger map](../community/ledgers_2026-12-22.md)). Leo ran his sequence list on Δc mod 29
+and on the mod-28 chain increments, in fixed sync, from offsets 0–199. Dukotah ran Δ ≠ 0 "collision-inversion"
+decodes. This stage adds drift tolerance, starts < 1000, the base-29 constants and arithmetic functions, and the sum s.
+Leo's mod-28 increment model (s_i ∈ 1–28 under 14 bijections) is not covered here.
