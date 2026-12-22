@@ -118,6 +118,8 @@ Stage AP (findings §40) reproduces the OutGuess payloads byte for byte with Out
 scans. They are extraction artefacts and are closed as key material. The same run recovers eight PGP-signed messages
 (scans 00–03, 10–13), each verified against Cicada's key. They are now in `data/outguess/`. Both 2026 ledgers had already
 done this, and the rune image in scan 03's message is the 2014 fourth-onion pointer the community solved then.
+Stage AU (findings §41) tests the two new signed hex blocks (scans 01 and 02): uniform bytes, no depth with scan 00's
+block, no grid running key and no LP2 key (best real decode −61.3).
 
 **Next actions, in order** (all low prior; detail in [findings §6–§32](reference/findings/lp2_logic_findings_2026-09-29.md)):
 
@@ -437,6 +439,7 @@ The ordered list is in §1. These questions are also open and cheap to state:
 
 | Date | What happened | Commits |
 |---|---|---|
+| 2026-12-22 | **Signed hex blocks of scans 01 and 02** (TODO AU): structure, pairwise depth with 00, the grid running-key search and 3,480 drift-tolerant LP2 decodes. **Nothing passes** (D ≥ 248 in depth, ≥ 140 on the grid; best real decode −61.3) | `50e67f3` `a2d5a34` + this commit |
 | 2026-12-22 | **OutGuess reproduced** (TODO AP 2a): Debian outguess 0.4 in Docker, default key, all 75 scans. Scans 17/21/43 give the payloads **byte for byte** (H-raw confirmed; payloads closed). 8 signed messages recovered and verified against Cicada's key (scans 00–03, 10–13); scan 03 hides a rune-line JPEG. `data/outguess/README.md` | `5fb92ed` + this commit |
 | 2026-12-22 | **RC4 grid key and digest census** (TODO AS): pure-Python Keccak-512 and Whirlpool (checked against hashlib and the ISO vectors). 64 RC4 trials at the uniform level; 3,297 digests vs the AN END hash and 4,710 vs grid windows: **no match** | `4b2d01f` `c7c1d0b` + this commit |
 | 2026-12-22 | **Linear recurrences mod 29** (TODO AL): exact forward algorithm over 29^m register states with ε = 0.03 free values, Ville-checked every 8 runes. Controls 719 / 720 fire, 480 / 480 negatives excluded. **Nothing fires** in 390,208 runs (highest +11.6); 48,775 / 48,776 tap-mode pairs excluded everywhere. **C31** | `d10ee78` `3ec19bc` + this commit |

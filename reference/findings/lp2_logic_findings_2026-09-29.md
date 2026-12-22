@@ -1838,3 +1838,26 @@ byte identity with this repo's own payload files, which closes stage AI's questi
 the fourth onion: a Vigenère cipher with key WELCOME PILGRIM TO THE, solved by the community in 2014. A by-eye reading
 made here before that was found got 6 of its 18 glyphs wrong. So no rune text read by eye from an image is evidence
 in this repo unless a decryption or a second reading confirms it. That matters for stage AO.
+
+## 41. The signed hex blocks of scans 01 and 02 are not a key, a depth or a container (2026-12-22, TODO stage AU)
+
+Declared in `TODO.md` (`50e67f3`) before the blocks were decoded. The runner was committed before the run (`a2d5a34`).
+Run: `python -m tools.run_stage_au` (minutes). Rows are in [`stage_au_results.tsv`](stage_au_results.tsv) and
+[`stage_au_lp2.tsv`](stage_au_lp2.tsv). Tests: `tests/test_stage_au.py`.
+
+**Sources.** Stage AP (§40) put two new primary sources on disk: the PGP-signed hex blocks hidden in scans 01 and 02,
+each 991 bytes like scan 00's.
+
+**Results: nothing passes.**
+- **AU-1, structure.** D = 254 and 250 distinct bytes. No signature, and no decompressor gets past the first bytes.
+- **AU-2, depth.** XOR and both differences of each pair among the blocks of 00, 01 and 02: D = 248–253 over 991 bytes,
+  the uniform level. Text, hex or base64 in depth would give ≤ 100.
+- **AU-3, the grid.** Each block as a cyclic running key on the grid, every phase, in 4 readings and 4 operations. The
+  lowest D is 140, at stage Y's null level, against a pass line of 120.
+- **AU-4, LP2.** 3,480 drift-tolerant decodes with a prior over every phase. The best is +0.66, on section 10's 9 runes,
+  and −61.3 on any real section. 108 of 120 cells are excluded. The other 12 are section 10. The controls pass
+  (positives ≥ +189.4, negatives ≤ −60.6).
+
+**Reading.** The three blocks are uniform bytes, independent of each other (no shared keystream), and unrelated to the
+grid or LP2 under any declared reading. Whatever they encrypt was for the 2014 puzzle. Dukotah's ledger reaches the same
+place for the 2014 onion hex generally ([ledger map](../community/ledgers_2026-12-22.md)).

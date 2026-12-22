@@ -1,0 +1,54 @@
+part	subject	test	bytes	value	note	verdict
+AU-1	01	length / D / signature	991	254	-	fail
+AU-1	01	zlib raw deflate	991	0	Error -3 while decompressing data: inval	fail
+AU-1	01	zlib	991	0	Error -3 while decompressing data: incor	fail
+AU-1	01	gzip	991	0	Error -3 while decompressing data: incor	fail
+AU-1	01	bz2	991	0	Invalid data stream	fail
+AU-1	01	lzma auto	991	0	Input format not supported by decoder	fail
+AU-1	02	length / D / signature	991	250	-	fail
+AU-1	02	zlib raw deflate	991	0	Error -3 while decompressing data: inval	fail
+AU-1	02	zlib	991	0	Error -3 while decompressing data: incor	fail
+AU-1	02	gzip	991	0	Error -3 while decompressing data: incor	fail
+AU-1	02	bz2	991	0	Invalid data stream	fail
+AU-1	02	lzma auto	991	0	Input format not supported by decoder	fail
+AU-2	00~01	xor	991	248	-	fail
+AU-2	00~01	a-b	991	251	-	fail
+AU-2	00~01	b-a	991	251	-	fail
+AU-2	00~02	xor	991	251	-	fail
+AU-2	00~02	a-b	991	250	-	fail
+AU-2	00~02	b-a	991	250	-	fail
+AU-2	01~02	xor	991	251	-	fail
+AU-2	01~02	a-b	991	253	-	fail
+AU-2	01~02	b-a	991	253	-	fail
+AU-3	01	R g^k	991	145	-	fail
+AU-3	01	R g-k	991	145	-	fail
+AU-3	01	R g+k	991	145	-	fail
+AU-3	01	R k-g	991	145	-	fail
+AU-3	01	R-rev g^k	991	145	-	fail
+AU-3	01	R-rev g-k	991	145	-	fail
+AU-3	01	R-rev g+k	991	145	-	fail
+AU-3	01	R-rev k-g	991	145	-	fail
+AU-3	01	C g^k	991	147	-	fail
+AU-3	01	C g-k	991	140	-	fail
+AU-3	01	C g+k	991	145	-	fail
+AU-3	01	C k-g	991	140	-	fail
+AU-3	01	C-rev g^k	991	144	-	fail
+AU-3	01	C-rev g-k	991	143	-	fail
+AU-3	01	C-rev g+k	991	145	-	fail
+AU-3	01	C-rev k-g	991	143	-	fail
+AU-3	02	R g^k	991	140	-	fail
+AU-3	02	R g-k	991	145	-	fail
+AU-3	02	R g+k	991	146	-	fail
+AU-3	02	R k-g	991	145	-	fail
+AU-3	02	R-rev g^k	991	147	-	fail
+AU-3	02	R-rev g-k	991	145	-	fail
+AU-3	02	R-rev g+k	991	147	-	fail
+AU-3	02	R-rev k-g	991	145	-	fail
+AU-3	02	C g^k	991	147	-	fail
+AU-3	02	C g-k	991	144	-	fail
+AU-3	02	C g+k	991	147	-	fail
+AU-3	02	C k-g	991	144	-	fail
+AU-3	02	C-rev g^k	991	147	-	fail
+AU-3	02	C-rev g-k	991	146	-	fail
+AU-3	02	C-rev g+k	991	146	-	fail
+AU-3	02	C-rev k-g	991	146	-	fail

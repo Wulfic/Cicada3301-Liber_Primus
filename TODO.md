@@ -189,26 +189,6 @@ add only drift tolerance, so declare them as such or drop them.
 - **Outputs:** reference/findings/stage_ar_candidates.tsv, reference/findings/stage_ar_controls.tsv. Runner
   tools/run_stage_ar.py, test tests/test_stage_ar.py. **Blast radius:** additive. **Rollback:** `git revert`.
 
-#### AU: the signed hex blocks of scans 01 and 02 (new primary sources, findings §40)
-
-**Declaration (2026-12-22, before the runner exists; the blocks have not been decoded or measured beyond their file
-sizes).** Sources: the hex body of `data/outguess/page_01.txt` and `page_02.txt` (between the "Hash:" header and the
-signature, whitespace removed), parsed as stage R parses page_00. Scan 00's block (`run_stage_r.page_00_bytes`) is the
-reference and third member, and has already been tested as a key (stages R, Y).
-- **AU-1, structure.** For 01 and 02: length, D (distinct bytes), magic-byte signatures (stage X's list),
-  zlib/gzip/bz2/lzma decompression. **Pass** iff a signature matches, a decompressor succeeds, or D ≤ 120.
-- **AU-2, depth.** XOR and the difference mod 256 of each pair among 00, 01 and 02, aligned at byte 0, over the common
-  length. **Pass** iff D ≤ 120 (uniform bytes give D ≈ 250 at ~1,000 bytes; text, hex and base64 give ≤ 100).
-- **AU-3, the grid's running key.** Stage Y's search with 01 and 02 as cyclic keys from every phase: 4 readings × 4 ops.
-  **Pass** iff D ≤ 120 in any trial (stage Y's rule, 3.79 × 10⁻¹⁷ per trial).
-- **AU-4, the LP2 key.** Stage R's family for 01 and 02: mappings mod and reject × 3 modes × 29 shifts × 10 alignments,
-  with a uniform prior over every cyclic phase, so 3,480 decodes. **Pass** ≥ +30. **Excluded:** a (source, alignment,
-  mode) whose 29 shifts are all ≤ −10, if the source's controls pass (stage R's positives ≥ +30, negatives < +30).
-- **Not doing:** the magic squares of scans 10–13 (2014 hidden-service instructions; no model makes them a key), and
-  scan 03's rune line until its transcription is checked. **Outputs:** reference/findings/stage_au_results.tsv,
-  reference/findings/stage_au_lp2.tsv. Runner tools/run_stage_au.py, test tests/test_stage_au.py. **Blast radius:**
-  additive. **Rollback:** `git revert`.
-
 **Considered and dropped.**
 
 | Idea | Why it is out |
@@ -239,6 +219,7 @@ the power of `detect.log_lr` per rune. Worth doing before AQ and AR.
 
 | Date | Stage | Result | Commits |
 |---|---|---|---|
+| 2026-12-22 | **AU** signed hex blocks of scans 01, 02 | Declared first (`50e67f3`); runner before the run (`a2d5a34`). Structure (D 254 / 250), depth with 00 (D 248–253), grid running key (min D 140), 3,480 LP2 decodes (best real −61.3): **nothing passes** → findings §41 | `50e67f3` `a2d5a34` + this |
 | 2026-12-22 | **AP 2a** reproduce OutGuess | Declared first (`5fb92ed`). Debian outguess 1:0.4-2 in Docker, default key, the repo's 75 scans. Scans 17/21/43 reproduce the payloads **byte for byte** → H-raw confirmed, payloads closed. 65 scans read the artefact header (seed 41408, len 58,152). Recovered 8 signed messages (00–03, 10–13), all verified against Cicada's key; scan 03 hides a rune-line JPEG (by-eye reading unchecked). Item 1 README written → findings §40 | `5fb92ed` + this |
 | 2026-12-22 | **AS** RC4 grid key, digest census | Declared first with `digests.py` (`4b2d01f`); runner before the run (`c7c1d0b`). 64 RC4 trials D 253–256; 471 objects, 3,297 digests vs the AN END hash and 4,710 vs grid windows: **no match** → findings §39 | `4b2d01f` `c7c1d0b` + this |
 | 2026-12-22 | **AL** linear recurrences mod 29 | Declared with `recurrence.py` (`d10ee78`); runner before LP2 (`3ec19bc`). 24,388 tap vectors × 2 modes × 8 sections, exact forward algorithm, ε = 0.03, Ville checks every 8 runes. Controls 719 / 720, negatives 480 / 480 excluded. **Nothing fires** (highest +11.6); 48,775 / 48,776 excluded in all sections → **C31**, findings §38 | `d10ee78` `3ec19bc` + this |
