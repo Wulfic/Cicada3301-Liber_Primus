@@ -101,6 +101,55 @@ scratch scripts on Emerson and synthetic streams. The runner's controls must rep
 - **Next.** Write the declaration from these figures, then add a new lpcore recurrence module, runner and tests.
   Commit those before LP2 is scored.
 
+**Declaration (2026-12-22, before the runner exists and before any LP2 statistic).** The detector is
+`tools/lpcore/recurrence.py`, committed with this text. `tests/test_recurrence.py` checks it against brute-force
+enumeration (10 decimals), checks the exact martingale identity, and checks planted keys. The design check's scratch scripts
+are lost, so its figures are not cited. The controls below replace them.
+- **Model.** k_i = a_1·k_{i−1} + … + a_m·k_{i−m} (mod 29), a_m ≠ 0, m ≤ 3. c_i = p_i + k_i ("add"; subtraction is add
+  with key −k, which obeys the same recurrence) or c_i = k_i − p_i ("beaufort", add on −c). At each rune the key is the
+  recurrence's value with probability 1 − ε, else a uniform free value that enters the register. ε = 0.03. Uniform prior
+  on the register at each section start, so a key running on across sections and one restarting per section are both
+  covered. Emission 29·q(c − k), q = `detect.unigram` over all solved plaintext.
+- **Covers** LFSRs mod 29 to order 3, Fibonacci/Lucas (1, 1) and tribonacci (1, 1, 1) with any start, progressive keys
+  (2, 28), polynomial keys of degree ≤ 2, and affine recurrences k_i = a·k_{i−1} + b or of order 2 (an affine order-m
+  recurrence is linear of order m + 1 with characteristic root 1).
+- **Not already excluded because:** C9 and C23 cover in-step periods 11–11,781 only. Every order-1 and order-2 vector
+  has period ≤ 840, so AL adds drift tolerance there. 4,752 order-3 vectors have period 12,194 or 24,388, which no
+  constraint covers even in step. C10–C13 constrain the key's values, not their recurrence. A recurrence key is near-flat,
+  so C13 and C16 allow it.
+- **Family.** 24,388 tap vectors (28 / 812 / 23,548) × 2 modes × 8 sections (7, 8, 9, 11, 12, 13, 14, 15) = 390,208
+  section runs. Section 10 (9 runes) is not run.
+- **Statistic and stopping.** `recurrence.run(...)` with check = 8. The running log LR is checked every 8 runes and at
+  the section's end. It **fires** at ≥ +30 and is **excluded** at ≤ −10, whichever comes first, and is **open** if neither
+  happens. Under uniform noise LR is a mean-1 martingale (Ville), so P(fire) ≤ e^−30 per run, and the family bound is
+  390,208 · e^−30 ≈ 3.7 × 10⁻⁸.
+- **Controls** (plaintext: Emerson in runes, `run_stage_z.emerson_words`, held out from q; contiguous stretches of
+  LP2's 8 section lengths; seed 3301). Per order, 10 tap vectors drawn without replacement:
+  - positives, 3 variants × 8 lengths × 10 taps = 240 per order, with the mode alternating add / beaufort. Each would-be
+    doublet (c_i = c_{i−1}) is re-keyed once with a uniform value with probability 0.81. **feedback**: the replacement
+    enters the register. **glitch+slip**: the register keeps the recurrence value, and slips occur at 1 % (0.5 % the
+    register steps twice, 0.5 % the previous key value repeats and the register does not step). **feedback+slip**: both.
+  - negatives, 8 lengths × 10 taps × 2 modes = 160 per order. Emerson + an iid uniform key + stage Z's `anti_doublet`
+    (keep 0.19), scored with the same taps.
+- **Validity.** The run is **void** if any of the 480 negatives fires. An (order, section) cell is **testable** iff at least
+  29 of its 30 positives fire and none is excluded. LP2 runs in an untestable cell are reported as untestable, never
+  as excluded.
+- **Pass:** any LP2 run fires. It is then audited (lp-claim-audit: decode it, read it, score the rest of the section)
+  before anything is claimed. **Exclude:** a run ends excluded in a testable cell, so that (taps, mode) is not the
+  section's key under the model. A (taps, mode) is excluded for LP2 when all 8 sections exclude it.
+  **Inconclusive:** open, or untestable.
+- **Expected if false:** every run excluded, as for the negatives (flat noise: excluded after ~56 / 136 / 272 runes at
+  orders 1 / 2 / 3). **Expected if true:** a fire within a few hundred runes, as for the positives.
+- **Limits, stated now.** The exclusion assumes that free values (re-keys, glitches, slips) make up about 4 % of the
+  runes at most, the positives' rate. A key with far more disruption is not covered. Also not covered: order ≥ 4
+  (707,281 states × 682,892 vectors), recurrences mod M ≠ 29 reduced mod 29 (AR's family), binary LFSRs mapped to
+  runes, nonlinear recurrences, and a key that is a recurrence plus a second independent stream (C4's sum caveat).
+- **Outputs.** reference/findings/stage_al_results.tsv (one row per order × taps × mode: the 8 section verdicts, the
+  highest checkpoint value and its section, the runes used) and reference/findings/stage_al_controls.tsv (one row per
+  control run). Runner tools/run_stage_al.py, test tests/test_stage_al.py.
+- **Not doing:** order 4, any change of ε, thresholds or check after a result is seen, any search over models.
+  **Blast radius:** additive (new module, runner, two TSVs, tests, docs). **Rollback:** `git revert` the stage's commits.
+
 Covers: LFSRs mod 29 up to order 3 (the lead in `reference/community/community_research.md` §7a; an order-3 register
 can have period 24,388, beyond C23's 11,781), tribonacci-type streams, and polynomial keys of degree below m under a
 drifting rule. Not covered: binary LFSRs mapped to runes, which are not linear mod 29. **Overlap:** an order-2
