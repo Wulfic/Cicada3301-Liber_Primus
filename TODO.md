@@ -76,6 +76,26 @@ untouched.
 **Uses.** Exact title spans (titles are the only cribs with known boundaries); sub-section starts as new unit labels for AK's test (C29 used only the master's units);
 dot and cuneiform numbers as named values for AQ; a check on M5 (do the marks line up with survivors?).
 
+**Declaration of AO-1, the automated red census (2026-12-22, before any pixel was measured).** Stage AP's lesson
+(§40: a by-eye rune reading missed 6 of 18 glyphs) puts machine measurement first.
+- **Red.** A pixel is red iff R ≥ 150 and R − max(G, B) ≥ 80. The mask is pooled to 4 × 4 blocks (a block is red if
+  any pixel is), and blocks are labelled 8-connected. Components of ≥ 10 blocks are kept, with their bounding box, area
+  and mean colour.
+- **Lines.** Dark pixels (grey < 100, not red), with row runs whose dark count is ≥ 0.5 % of the width, merged across
+  gaps < 10 px, and runs ≥ 20 px tall kept. A page is **mapped** iff its detected line count equals the master's count
+  of rune-bearing lines on that page. Then detected line k is master line k.
+- **Check (declared expectation).** On mapped LP2 pages, the first line of each master segment (sections 7–15) holds a red
+  component, because titles and initials are red. If fewer than 7 of the mapped section starts do, the detector is
+  **under-sensitive** and AO-1 is recorded as void for the unit question.
+- **Measurement.** On mapped LP2 pages, every line that holds red is classified as a master segment start, a paragraph
+  start, or **unmarked**. Unmarked red lines are candidate sub-section titles: new unit boundaries for a later declared
+  restart test (C22, C26, C29). No pass/fail claim is made here.
+- **Tooling.** numpy, scipy and Pillow in the `debian:stable` container (the repo's Python has no image library). The
+  container reads the scans read-only and writes JSON to a scratch directory. A host step builds the TSV.
+- **Outputs.** reference/findings/stage_ao_red.tsv (one row per red component) and reference/findings/stage_ao_pages.tsv
+  (one row per scan: detected lines, master lines, mapped). Runner tools/run_stage_ao.py, test tests/test_stage_ao.py.
+  **Not doing:** dots, cuneiform and drawings (by eye, a later item). **Rollback:** `git revert`.
+
 #### AP: primary sources
 
 1. ~~`data/outguess/` has no README.~~ **Done 2026-12-22** (`data/outguess/README.md`, findings §40).
