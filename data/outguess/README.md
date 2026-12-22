@@ -20,7 +20,7 @@ come from the signature packets.
 | `page_00.txt` | scan 00 | Signed hex block (the repo's working copy has CRLF; its LF form equals the extraction) | ✓ 2014-01-06 |
 | `page_01.txt`, `page_02.txt` | scans 01, 02 | Signed hex blocks, the same layout as 00 with different hex. **New on disk 2026-12-22** | ✓ 2014-01-06 |
 | `page_03.txt` | scan 03 | "Let the text guide you." and a hex-encoded JPEG. **New** | ✓ 2014-01-10 |
-| `page_03_embedded.jpg` | decoded from `page_03.txt` | That JPEG: one line of runes with the digits 5 and 3 (587 × 109). By-eye reading, **unchecked, not data**: ᚦ ᛗ ᛞ ᛇ ᚠ ᛗ ᚫ ᚱ 5 ᚢ ᚠ ᛟ ᚱ ᛟ 3 / ᛉ ᛗ ᛇ ᚠ ᛠ(?) | (inside 03) |
+| `page_03_embedded.jpg` | decoded from `page_03.txt` | That JPEG: one line of runes with the digits 5 and 3 (587 × 109). **Solved in 2014** (community tier: the Scream314 wiki history, archived in Dukotah's ledger repo). It is a Vigenère cipher, p = c − k, with key WELCOME PILGRIM TO THE; the runes ᚦᛗᛞᛇᚠᛗᚩᚱ 5 ᚢᚫᛝᚱᛝ 3 ᛠᛗᛇᚠᛡ give A U O W Y F X L 5 L C S F J 3 N O N IA N, which the wiki reads as the 2014 fourth onion `avowyfgl5lkzfj3n.onion` (its X → G is the wiki's). A by-eye reading made before the wiki was found got 6 of 18 glyphs wrong, so by-eye rune readings stay unverified | (inside 03) |
 | `page_04.bin` | scan 04 | 7,524 bytes, not text, with its own header (seed 38370). Unclassified: a short garbage header or a binary payload | — |
 | `page_08.txt` | scan 08 | "For those who have fallen behind" (the repo copy has CRLF and equals the extraction otherwise) | — |
 | `page_10.txt` … `page_13.txt` | scans 10–13 | "Create one Tor hidden service that can accept CGI file uploads", each with its own magic square. **New** | ✓ 2014-01-19 |

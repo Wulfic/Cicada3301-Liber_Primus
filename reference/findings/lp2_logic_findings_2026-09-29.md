@@ -1834,5 +1834,7 @@ Leo ran outguess 0.2 on all 75 images on 2026-09-07, with no key and with 96 key
 the 58,152-byte garbage. Dukotah built OutGuess 0.4 from source and recovered the known payloads. What is new here is
 byte identity with this repo's own payload files, which closes stage AI's question, and the signature verification.
 
-**Reading.** Stage AI's H-raw is now a fact. The rune image from scan 03 is a short new rune text. Its by-eye
-transcription in the README is unchecked and is not used as data until the owner confirms it.
+**Reading.** Stage AI's H-raw is now a fact. The rune image from scan 03 is not LP2 material. It is the 2014 pointer to
+the fourth onion: a Vigenère cipher with key WELCOME PILGRIM TO THE, solved by the community in 2014. A by-eye reading
+made here before that was found got 6 of its 18 glyphs wrong. So no rune text read by eye from an image is evidence
+in this repo unless a decryption or a second reading confirms it. That matters for stage AO.

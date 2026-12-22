@@ -116,8 +116,8 @@ Stage AS (findings §39) finds that nothing on disk hashes to the AN END hash un
 digest sits in the grid, and that the grid is not an RC4 key for the payloads' shared parts.
 Stage AP (findings §40) reproduces the OutGuess payloads byte for byte with OutGuess's default key on the repo's own
 scans. They are extraction artefacts and are closed as key material. The same run recovers eight PGP-signed messages
-(scans 00–03, 10–13), each verified against Cicada's key, and a rune image hidden in scan 03's message. They are now
-in `data/outguess/`.
+(scans 00–03, 10–13), each verified against Cicada's key. They are now in `data/outguess/`. Both 2026 ledgers had already
+done this, and the rune image in scan 03's message is the 2014 fourth-onion pointer the community solved then.
 
 **Next actions, in order** (all low prior; detail in [findings §6–§32](reference/findings/lp2_logic_findings_2026-09-29.md)):
 
