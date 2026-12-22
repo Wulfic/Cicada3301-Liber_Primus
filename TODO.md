@@ -202,6 +202,33 @@ is the only lag with an anomaly.
 
 Do not include the multiplicative chain c_i = c_{i−1} + (p_i − x)·k_i: C3 excludes it.
 
+**Declaration of family 1 (2026-12-22, before the runner exists; no differenced decode computed).**
+- **Model.** c_i = ±c_{i−1} ± p_i ± k_i (mod 29), with k a named stream read from an unknown start. Then
+  d_i = c_i − c_{i−1} (or s_i = c_i + c_{i−1}) is an additive cipher of p under k, and the anti-doublet rule reads
+  "d_i ≠ 0", that is p_i + k_i ≢ 0. Streams scored: d, −d, s, −s, each decoded in modes sub and add, which covers
+  all four sign combinations of p and k for each chain sign.
+- **Not already excluded because:** C11 and C12 cover the ciphertext autokey and the alphabet chosen by c_{i−1} only
+  without a flat stream on top. C24 uses LP2's own ciphertext as the key at lags ≥ 11. Stages I, AG and AH decoded c,
+  not d or s.
+- **Sources (25).** Stage I's 3 (primes, solved word sums, solved plaintext values; `run_stage_i.candidate_keys`),
+  stage AG's 10 (`run_stage_ag.sources`) and stage AH's 12 (`run_stage_ah.sources`). Stage R's 25 byte sources are
+  not in this family (an hour on 16 cores, and §33 makes the payloads extraction artefacts). They may be a later
+  declared family.
+- **Alignments.** Each of the 9 sections, with d over the section's own runes (its first rune dropped), and the
+  continuous stream (d over LP2 concatenated, 12,955 values).
+- **Decode.** `fastdetect.log_lr`, drift-tolerant, with a uniform prior over starts < min(1000, len(key)), shifts
+  0–28. Family: 25 × 4 streams × 2 modes × 29 shifts × 10 alignments = 58,000 decodes, bound 58,000 · e^−30 ≈ 5.4 × 10⁻⁹.
+- **Controls per source** (stage AG's design, seed 3301). Positives: the solved plaintext enciphered by the chain
+  c_i = c_{i−1} + p_i + k_i from a random start < the prior's range. A would-be d_i = 0 is re-keyed with probability 0.81
+  (rekey fresh and next, sizes 729 and 3,316, capped at len(key) − start divided by 1.1 for the short sources: solved word sums
+  have 726 values). They are scored on d, sub, shift 0. Negatives: the same with a random key.
+  A source is testable iff every positive is ≥ +30 and every negative is < +30.
+- **Pass:** any decode ≥ +30, then audited. **Exclude:** a (source, alignment, stream, mode) whose 29 shifts all
+  decode ≤ −10, for a testable source. **Inconclusive:** otherwise (expected for section 10).
+- **Not doing:** family 2 (streams consumed backwards) and family 3 (further arithmetic functions). They get their own
+  declarations. **Outputs:** reference/findings/stage_aq_candidates.tsv, reference/findings/stage_aq_controls.tsv.
+  Runner tools/run_stage_aq.py, test tests/test_stage_aq.py. **Blast radius:** additive. **Rollback:** `git revert`.
+
 #### AR: the square as a generator
 
 The square is the only recipe printed inside LP2, and it sits directly above section 11. Its 16 cells stop at F = 987
