@@ -90,7 +90,7 @@ def combine(ci: np.ndarray, cj: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.
 
 def segment_stats(table: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """(F, S) per shift a: the total and the maximum contiguous segment sum of table[a, x]."""
-    cs = np.zeros((N, len(x) + 1))
+    cs = np.zeros((table.shape[0], len(x) + 1))
     np.cumsum(table[:, x], axis=1, out=cs[:, 1:])
     return cs[:, -1].copy(), (cs - np.minimum.accumulate(cs, axis=1)).max(axis=1)
 
